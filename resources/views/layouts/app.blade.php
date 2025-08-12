@@ -65,11 +65,7 @@
 
             <div class="mt-auto">
                 <div class="p-4 bg-green-50 rounded-xl relative">
-                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-orange-200 p-3 rounded-full">
-                        <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4H5z"></path></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mt-6">50% Discount</h3>
-                    <p class="text-sm text-gray-500 mt-1">Get a discount on certain days and destinations.</p>
+                                
                 </div>
                 <form method="POST" action="{{ route('logout') }}" class="mt-4">
                     @csrf
