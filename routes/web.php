@@ -5,8 +5,8 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\KehadiranController;
-use App\Http\Controllers\SettingController;
 use App\Http\Controllers\DashboardController; 
+use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KeteranganKehadiranController;
 
@@ -24,9 +24,6 @@ Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, '
 // Grup rute ini memerlukan pengguna untuk login (terotentikasi)
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // RUTE DASHBOARD (DIPERBAIKI)
-    // Sebelumnya: Route::get('/dashboard', function () { return view('dashboard.index'); });
-    // Sekarang: Menggunakan DashboardController untuk mengirim data
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // RUTE KARYAWAN
@@ -45,7 +42,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     //Rute untuk Setting
-    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::get('/settings', [SettingsController::class, 'show'])->name('settings.index');
+
+    Route::prefix('pengaturan')->name('settings.')->group(function () {
+        Route::get('/', [SettingsController::class, 'show'])->name('show');
+        Route::put('/update', [SettingsController::class, 'update'])->name('update');
+    });
 });
 
 // Memuat rute otentikasi bawaan Laravel (login, register, dll.)
