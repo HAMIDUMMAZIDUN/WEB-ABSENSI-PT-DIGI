@@ -63,7 +63,7 @@
                         {{ \Carbon\Carbon::parse($data->join_date)->format('d F Y') }}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->alamat }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->phone }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->kontak }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <a href="{{ route('karyawan.edit', $data->id) }}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
                         <form action="{{ route('karyawan.destroy', $data->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
