@@ -30,30 +30,67 @@ class KeteranganKehadiranController extends Controller
             $karyawanQuery->where('nama_karyawan', 'like', '%' . $searchQuery . '%');
         }
 
-        // Ambil data karyawan yang sudah difilter
-        $semuaKaryawan = $karyawanQuery->get();
+        // [PERBAIKAN UTAMA] Lakukan paginasi SEKARANG, bukan ->get()
+        // Angka 15 adalah jumlah item per halaman, bisa diubah sesuai kebutuhan.
+        $dataKehadiran = $karyawanQuery->paginate(15);
+
+        // Ambil semua karyawan yang cocok dengan filter (tanpa paginasi) HANYA untuk perhitungan total.
+        // Ini mungkin bisa dioptimalkan, tapi kita pertahankan logika awal Anda untuk saat ini.
+        $karyawanUntukCount = MasterKaryawan::query();
+        if ($filterBagian) {
+            $karyawanUntukCount->where('bagian', $filterBagian);
+        }
+        if ($searchQuery) {
+            $karyawanUntukCount->where('nama_karyawan', 'like', '%' . $searchQuery . '%');
+        }
+        $semuaKaryawan = $karyawanUntukCount->get();
+        $koleksiKehadiranLengkap = $this->tambahkanDataAbsensi($semuaKaryawan);
+
+
+        // [MODIFIKASI] Tambahkan data absensi dummy ke item yang sudah dipaginasi
+        $dataKehadiran->getCollection()->transform(function ($karyawan) {
+            // Logika ini sama dengan helper function Anda, kita terapkan di sini
+            $statuses = ['Hadir', 'Alpha', 'Terlambat', 'Izin'];
+            $keteranganIzin = ['Sakit', 'Acara Keluarga'];
+            
+            $status = $statuses[array_rand($statuses)];
+            $karyawan->status_kehadiran = $status;
+            $karyawan->keterangan_text = '-';
+            $karyawan->tanggal = Carbon::now(); // Tambahkan properti tanggal
+
+            if ($status === 'Hadir' || $status === 'Terlambat') {
+                $karyawan->waktu_masuk = Carbon::createFromTime(rand(7, 9), rand(0, 59))->format('H:i');
+                $karyawan->waktu_pulang = Carbon::createFromTime(rand(16, 17), rand(0, 59))->format('H:i');
+            } else {
+                $karyawan->waktu_masuk = '-';
+                $karyawan->waktu_pulang = '-';
+            }
+
+            if ($status === 'Izin') {
+                $karyawan->keterangan_text = $keteranganIzin[array_rand($keteranganIzin)];
+            }
+            
+            return $karyawan;
+        });
 
         // Ambil daftar unik 'bagian' untuk dropdown filter
         $daftarBagian = MasterKaryawan::select('bagian')->distinct()->pluck('bagian');
 
-        // Menambahkan data absensi dummy (logika ini tetap sama)
-        $dataKehadiran = $this->tambahkanDataAbsensi($semuaKaryawan);
-
-        // Menghitung jumlah untuk setiap status
+        // Menghitung jumlah untuk setiap status dari koleksi yang lengkap
         $counts = [
-            'hadir' => $dataKehadiran->where('status_kehadiran', 'Hadir')->count(),
-            'alpha' => $dataKehadiran->where('status_kehadiran', 'Alpha')->count(),
-            'terlambat' => $dataKehadiran->where('status_kehadiran', 'Terlambat')->count(),
-            'izin' => $dataKehadiran->where('status_kehadiran', 'Izin')->count(),
+            'hadir' => $koleksiKehadiranLengkap->where('status_kehadiran', 'Hadir')->count(),
+            'alpha' => $koleksiKehadiranLengkap->where('status_kehadiran', 'Alpha')->count(),
+            'terlambat' => $koleksiKehadiranLengkap->where('status_kehadiran', 'Terlambat')->count(),
+            'izin' => $koleksiKehadiranLengkap->where('status_kehadiran', 'Izin')->count(),
         ];
 
         // Kirim semua data yang diperlukan ke view
         return view('keterangan-kehadiran.index', [
-            'dataKehadiran' => $dataKehadiran,
+            'dataKehadiran' => $dataKehadiran, // Ini sekarang adalah objek Paginator
             'counts' => $counts,
             'daftarBagian' => $daftarBagian,
-            'filterBagian' => $filterBagian, // Kirim kembali nilai filter untuk ditampilkan
-            'searchQuery' => $searchQuery,   // Kirim kembali nilai search untuk ditampilkan
+            'filterBagian' => $filterBagian,
+            'searchQuery' => $searchQuery,
         ]);
     }
 
@@ -75,6 +112,7 @@ class KeteranganKehadiranController extends Controller
             $karyawanQuery->where('nama_karyawan', 'like', '%' . $searchQuery . '%');
         }
 
+        // Untuk PDF, kita ambil semua data (menggunakan ->get())
         $semuaKaryawan = $karyawanQuery->get();
         $dataKehadiran = $this->tambahkanDataAbsensi($semuaKaryawan);
         
@@ -95,6 +133,7 @@ class KeteranganKehadiranController extends Controller
 
     /**
      * Helper function untuk menambahkan data absensi dummy.
+     * Fungsi ini tetap berguna untuk method downloadPDF.
      */
     private function tambahkanDataAbsensi($collection)
     {
@@ -105,6 +144,7 @@ class KeteranganKehadiranController extends Controller
             $status = $statuses[array_rand($statuses)];
             $karyawan->status_kehadiran = $status;
             $karyawan->keterangan_text = '-';
+            $karyawan->tanggal = Carbon::now(); // Tambahkan properti tanggal
 
             if ($status === 'Hadir' || $status === 'Terlambat') {
                 $karyawan->waktu_masuk = Carbon::createFromTime(rand(7, 9), rand(0, 59))->format('H:i');

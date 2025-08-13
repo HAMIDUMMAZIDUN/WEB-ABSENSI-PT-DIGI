@@ -8,8 +8,13 @@ use App\Http\Controllers\{
     KeteranganKehadiranController,
     ProfileController,
     SettingsController,
-    WelcomeController};
+    WelcomeController
+};
 use Illuminate\Support\Facades\Route;
+
+// RUTE PUBLIK: Bisa diakses siapa saja tanpa login
+Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+
 
 // Grup rute ini memerlukan pengguna untuk login (terotentikasi)
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -19,10 +24,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
-
     // RUTE DASHBAORD   
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [KaryawanController::class, 'dashboard'])->name('dashboard');
+    // Catatan: Anda punya dua rute '/dashboard', ini bisa jadi masalah. Pilih salah satu.
+    // Route::get('/dashboard', [KaryawanController::class, 'dashboard'])->name('dashboard');
 
     // RUTE KARYAWAN
     Route::resource('karyawan', KaryawanController::class);
@@ -36,8 +41,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Route untuk memproses data dari form scan
     Route::post('/kehadiran-scan', [AbsensiController::class, 'storeScan'])->name('kehadiran.scan.store');
 
-    // Rute publik untuk halaman utama
-    Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
     Route::get('/keterangan-kehadiran', [KeteranganKehadiranController::class, 'index'])->name('keterangan.kehadiran');
     Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, 'downloadPDF'])->name('keterangan.kehadiran.pdf');
 

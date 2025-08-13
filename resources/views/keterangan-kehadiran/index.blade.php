@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        {{-- Tabel Data Kehadiran --}}
+       {{-- Tabel Data Kehadiran --}}
         <div class="bg-white rounded-2xl shadow-sm p-6 overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-500">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-50">
@@ -74,14 +74,23 @@
                 <tbody>
                     @forelse ($dataKehadiran as $item)
                     <tr class="border-b hover:bg-gray-50">
-                        <td class="py-4 px-6 font-medium text-gray-900 text-center">{{ $loop->iteration }}</td>
+                        <td class="py-4 px-6 font-medium text-gray-900 text-center">
+                            {{-- Jika menggunakan paginasi, ini lebih tepat --}}
+                            {{ ($dataKehadiran->currentPage() - 1) * $dataKehadiran->perPage() + $loop->iteration }}
+                        </td>
                         <td class="py-4 px-6">
                             <div class="flex items-center space-x-3">
-                                <img class="w-10 h-10 rounded-full object-cover" src="{{ $item->foto ?? 'https://i.pravatar.cc/150?u=' . $item->email }}" alt="Avatar">
+                                @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
+                                <img class="w-10 h-10 rounded-full object-cover" src="{{ asset('storage/' . $item->foto) }}" alt="Foto {{ $item->nama_karyawan }}">
+                                @else
+                                <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
+                                    <span class="font-bold text-lg text-emerald-700">{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}</span>
+                                </div>
+                                @endif
                                 <div>
                                     <div class="font-semibold text-gray-900">{{ $item->nama_karyawan }}</div>
                                     <div class="text-xs text-gray-500">{{ $item->email }}</div>
-                                </div>
+                                </div>  
                             </div>
                         </td>
                         <td class="py-4 px-6">
@@ -97,7 +106,11 @@
                                 {{ $item->bagian }}
                             </span>
                         </td>
-                        <td class="py-4 px-6 font-medium text-gray-800">{{ now()->format('d/m/Y') }}</td>
+                        {{-- [DIPERBAIKI] Gunakan data tanggal dari item, bukan now() --}}
+                        <td class="py-4 px-6 font-medium text-gray-800">
+                            {{-- Ganti 'tanggal' dengan nama kolom tanggal di database Anda --}}
+                            {{ \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') }}
+                        </td>
                         <td class="py-4 px-6 font-medium text-gray-800">{{ $item->waktu_masuk }}</td>
                         <td class="py-4 px-6 font-medium text-gray-800">{{ $item->waktu_pulang }}</td>
                         <td class="py-4 px-6">
@@ -111,19 +124,23 @@
                                 {{ $item->status_kehadiran }}
                             </span>
                         </td>
-                        <td class="py-4 px-6 font-medium text-gray-800">{{ $item->keterangan_text }}</td>                     
+                        <td class="py-4 px-6 font-medium text-gray-800">{{ $item->keterangan_text }}</td>
                     </tr>
                     @empty
                     <tr>
+                        {{-- Sesuaikan colspan menjadi 9 karena ada tambahan kolom Aksi --}}
                         <td colspan="9" class="text-center py-4 text-gray-500">Tidak ada data yang cocok dengan filter Anda.</td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
-    </div>
 
-    {{-- Skrip dipindahkan dari @push untuk memastikan selalu dimuat --}}
+            {{-- [DITAMBAHKAN] Tautan Paginasi --}}
+            <div class="mt-6">
+                {{ $dataKehadiran->appends(request()->query())->links() }}
+            </div>
+        </div>
+
     <!-- Sertakan SweetAlert2 -->
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 

@@ -2,40 +2,31 @@
 
 namespace App\Http\Controllers;
 
-// Model dan Library yang akan digunakan
 use App\Models\Absensi;
+use App\Models\Karyawan; 
 use Illuminate\Http\Request;
-use Carbon\Carbon; 
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     /**
      * Menampilkan halaman dashboard.
-     * Method ini hanya akan mengambil karyawan yang memiliki data absensi hari ini.
+     * Logika baru: Ambil semua karyawan aktif, lalu pasangkan dengan data absensi hari ini.
      */
     public function index()
     {
-        // 1. Ambil semua data absensi untuk HARI INI, dan muat relasi 'karyawan'.
-        $absensiHariIni = Absensi::with('karyawan')
-                                 ->whereDate('tanggal', Carbon::today())
-                                 ->get();
-
-        // 2. Ubah (transformasi) koleksi absensi menjadi koleksi karyawan.
-        //    Ini dilakukan agar struktur data cocok dengan yang diharapkan oleh view.
-        $karyawanWithAbsensi = $absensiHariIni->map(function ($absensi) {
-            // Ambil objek karyawan dari relasi
-            $karyawan = $absensi->karyawan;
-
-            // Pastikan objek karyawan ada untuk menghindari error
-            if ($karyawan) {
-                $karyawan->absensiHariIni = $absensi;
-                return $karyawan;
+        $semuaKaryawan = Karyawan::where('status', 'aktif')->orderBy('nama_karyawan', 'asc')->get();
+        $absensiHariIni = Absensi::whereDate('tanggal', Carbon::today())
+                                 ->get()
+                                 ->keyBy('karyawan_id');
+        $karyawanWithAbsensi = $semuaKaryawan->map(function ($karyawan) use ($absensiHariIni) {
+            if (isset($absensiHariIni[$karyawan->id])) {
+                $karyawan->absensiHariIni = $absensiHariIni[$karyawan->id];
+            } else {
+                $karyawan->absensiHariIni = null;
             }
-            
-            return null;
-        })->filter(); 
-
-        // 3. Kirim data yang sudah diolah ke view.
+            return $karyawan;
+        });
         return view('dashboard.index', [
             'karyawanWithAbsensi' => $karyawanWithAbsensi
         ]);

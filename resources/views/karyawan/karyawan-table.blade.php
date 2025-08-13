@@ -7,7 +7,6 @@
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Karyawan</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bagian</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Bergabung</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Alamat</th>
@@ -21,34 +20,44 @@
             @foreach ($employees as $index => $data)
                 <tr class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-gray-50' }}">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $employees->firstItem() + $index }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        @if ($data->photo)
-                            <img src="{{ asset('storage/' . $data->photo) }}" alt="Foto {{ $data->nama }}" class="h-10 w-10 rounded-full object-cover">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {{-- Cek jika ada foto yang valid di database --}}
+                        @if ($data->photo && $data->photo !== 'photos/karyawan/default.png')
+                            {{-- Jika ADA, tampilkan foto tersebut --}}
+                            <img src="{{ asset('storage/' . $data->photo) }}" alt="Foto {{ $data->nama_karyawan }}" class="h-10 w-10 rounded-full object-cover">
                         @else
-                            <img src="{{ asset('images/default_avatar.png') }}" alt="Default Avatar" class="h-10 w-10 rounded-full object-cover">
+                            {{-- Jika TIDAK ADA atau fotonya adalah default, tampilkan avatar inisial --}}
+                            <div class="h-10 w-10 rounded-full bg-emerald-200 flex items-center justify-center">
+                                <span class="font-bold text-lg text-emerald-700">
+                                    {{-- Ambil huruf pertama dari nama dan jadikan kapital --}}
+                                    {{ strtoupper(substr($data->nama_karyawan, 0, 1)) }}
+                                </span>
+                            </div>
                         @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->nik }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->nama_karyawan }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->email }}</td>
-                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        @php
-                            $deptColors = [
-                                'IT' => 'bg-red-500',
-                                'Finance' => 'bg-blue-500',
-                                'HRD' => 'bg-green-500',
-                                'Marketing' => 'bg-orange-500',
-                                'Sales' => 'bg-purple-500',
-                                'Engineer' => 'bg-red-500',
-                                'Product' => 'bg-indigo-500',
-                            ];
-                            $currentDeptColorClass = $deptColors[$data->bagian] ?? 'bg-gray-500'; 
-                        @endphp
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $currentDeptColorClass }} text-white">
-                            {{ $data->bagian }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->role }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    @php
+                        $deptColors = [
+                            'IT Support'  => 'bg-red-500',
+                            'Finance'     => 'bg-blue-500',
+                            'HRD'         => 'bg-green-500',
+                            'Marketing'   => 'bg-orange-500',
+                            'Sales'       => 'bg-purple-500',
+                            'Engineering' => 'bg-yellow-500',
+                            'Product'     => 'bg-indigo-500',
+                            'Operations'  => 'bg-teal-500',
+                        ];
+                        $currentDeptColorClass = $deptColors[$data->bagian] ?? 'bg-gray-500';
+                    @endphp
+                    
+                    {{-- text-white ditambahkan langsung di sini untuk konsistensi --}}
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $currentDeptColorClass }} text-white">
+                        {{ $data->bagian }}
+                    </span>
+                </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                          <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                              @if($data->status_colour == 'green') bg-green-100 text-green-800

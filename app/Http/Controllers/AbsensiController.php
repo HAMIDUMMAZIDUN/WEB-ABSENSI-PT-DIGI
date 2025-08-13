@@ -3,77 +3,102 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\Karyawan; 
-use App\Models\Absensi;  
-use Carbon\Carbon;       
+use App\Models\Karyawan;
+use App\Models\Absensi;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 
 class AbsensiController extends Controller
 {
+    /**
+     * Menampilkan halaman rekap absensi dengan data dari database.
+     */
     public function index(Request $request)
     {
-        // --- DATA DUMMY (Gantikan dengan data dari database Anda) ---
-        $karyawanData = [
-            ['id' => 1, 'nama' => 'Hamid Abdul', 'email' => 'hamid.abdul@mail.com', 'nik' => '3215261805040026', 'nomor_hp' => '0812-1401-8947', 'department' => 'Engineer', 'jabatan' => 'Lead, Front End Dev'],
-            ['id' => 2, 'nama' => 'Mutiara Fatihah', 'email' => 'mutiara.fth@mail.com', 'nik' => '3215281002040124', 'nomor_hp' => '0819-4390-5690', 'department' => 'Finance', 'jabatan' => 'Lead, Accountant'],
-            ['id' => 3, 'nama' => 'Zaky Afrilliansyah', 'email' => 'zakyafrill@mail.com', 'nik' => '3215262804040808', 'nomor_hp' => '0812-1356-9969', 'department' => 'Product', 'jabatan' => 'Lead, Product Manage'],
-            ['id' => 4, 'nama' => 'Ibra Halim', 'email' => 'ibra.halim@mail.com', 'nik' => '3215271108092593', 'nomor_hp' => '0821-1118-7905', 'department' => 'Marketing', 'jabatan' => 'Jr. Digital Marketing'],
-            ['id' => 5, 'nama' => 'Salsa Syifa', 'email' => 'salsasyf@mail.com', 'nik' => '3215282808041818', 'nomor_hp' => '0858-8236-1592', 'department' => 'Marketing', 'jabatan' => 'Sr. Content Writer'],
-            ['id' => 6, 'nama' => 'Zulff Fadilah', 'email' => 'zulf.fadilah@mail.com', 'nik' => '3215241401011110', 'nomor_hp' => '0895-3436-91637', 'department' => 'Engineer', 'jabatan' => 'Sr. DevOps'],
-            ['id' => 7, 'nama' => 'Audrey', 'email' => 'audrey@mail.com', 'nik' => '3215240305042658', 'nomor_hp' => '0895-7028-29606', 'department' => 'Product', 'jabatan' => 'Sr. UI/UX Designer'],
-            ['id' => 8, 'nama' => 'Zakiyah Risyad', 'email' => 'zakiyah.r@mail.com', 'nik' => '3215222207040135', 'nomor_hp' => '0852-1070-4130', 'department' => 'Finance', 'jabatan' => 'Sr. Accountant'],
-        ];
-        // Tambahkan lebih banyak data untuk menguji paginasi jika perlu
-        for ($i = 9; $i <= 80; $i++) {
-            $karyawanData[] = ['id' => $i, 'nama' => "Karyawan $i", 'email' => "karyawan$i@mail.com", 'nik' => '3215'.rand(1000000000, 9999999999), 'nomor_hp' => '08'.rand(1000000000, 9999999999), 'department' => 'Other', 'jabatan' => 'Staff'];
+        // 1. Mengambil nilai filter dari request, dengan nilai default bulan & tahun saat ini
+        $searchQuery = $request->input('search');
+        $selectedBulanName = $request->input('bulan', Carbon::now()->isoFormat('MMMM'));
+        $selectedTahun = $request->input('tahun', Carbon::now()->year);
+
+        // Konversi nama bulan (String) ke angka (Integer)
+        // Menggunakan 'id_ID' untuk memastikan parsing nama bulan Bahasa Indonesia
+        try {
+            $bulanAngka = Carbon::createFromLocaleFormat('F', $selectedBulanName, 'id_ID')->month;
+        } catch (\Exception $e) {
+            // Fallback ke bulan saat ini jika nama bulan tidak valid
+            $bulanAngka = Carbon::now()->month;
         }
 
-        $statusAbsensi = ['Hadir', 'Terlambat', 'Izin', 'Alpha', 'Sakit', 'Cuti'];
-        $rekapAbsensi = [];
+        // 2. Mengambil data karyawan dari database dengan filter dan paginasi
+        $karyawanQuery = Karyawan::query()
+            ->when($searchQuery, function ($query, $search) {
+                return $query->where('nama_karyawan', 'like', "%{$search}%")
+                             ->orWhere('nik', 'like', "%{$search}%")
+                             ->orWhere('bagian', 'like', "%{$search}%"); // 'bagian' diasumsikan sebagai department
+            });
 
-        foreach ($karyawanData as $karyawan) {
-            // Membuat data absensi 5 minggu x 5 hari secara acak
-            for ($minggu = 1; $minggu <= 5; $minggu++) {
-                for ($hari = 1; $hari <= 5; $hari++) {
-                    $rekapAbsensi[$karyawan['id']][$minggu][$hari] = $statusAbsensi[array_rand($statusAbsensi)];
+        // Terapkan paginasi, misalnya 8 karyawan per halaman
+        $karyawan = $karyawanQuery->paginate(8);
+
+        // 3. Mengambil semua data absensi untuk bulan dan tahun yang dipilih
+        $startDate = Carbon::create($selectedTahun, $bulanAngka, 1)->startOfMonth();
+        $endDate = $startDate->copy()->endOfMonth();
+
+        $absensiBulanIni = Absensi::whereBetween('tanggal', [$startDate, $endDate])
+            ->get()
+            ->keyBy(function ($item) {
+                // Buat kunci unik: 'karyawan_id-tanggal' untuk pencarian cepat
+                return $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d');
+            });
+
+        // 4. Memproses data absensi ke dalam format yang dibutuhkan view (5x5 grid)
+        $rekapAbsensi = [];
+        $jamMasukStandar = Carbon::createFromTimeString('09:00:00'); // Tentukan jam masuk standar di sini
+
+        foreach ($karyawan as $item) {
+            $rekapAbsensi[$item->id] = [];
+            $period = CarbonPeriod::create($startDate, $endDate);
+
+            foreach ($period as $date) {
+                // Hanya proses hari kerja (Senin-Jumat)
+                if ($date->isWeekday()) {
+                    $minggu = $date->weekOfMonth;
+                    $hari = $date->dayOfWeekIso; // 1 untuk Senin, 5 untuk Jumat
+
+                    // Cek jika ada data absensi untuk karyawan ini pada tanggal ini
+                    $key = $item->id . '-' . $date->format('Y-m-d');
+                    $absensiHariIni = $absensiBulanIni->get($key);
+
+                    $status = 'Alpha'; // Default status jika tidak ada data
+
+                    if ($absensiHariIni) {
+                        $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
+                        // Tentukan status berdasarkan jam masuk
+                        $status = $jamMasuk->gt($jamMasukStandar) ? 'Terlambat' : 'Hadir';
+                    }
+                    // CATATAN: Untuk status 'Izin', 'Sakit', 'Cuti', Anda perlu mengambil
+                    // data dari tabel lain (misal: 'keterangan_kehadiran') dan menambahkannya di sini.
+
+                    // Masukkan status ke dalam grid 5x5
+                    if ($minggu <= 5 && $hari <= 5) {
+                        $rekapAbsensi[$item->id][$minggu][$hari] = $status;
+                    }
                 }
             }
         }
 
-        // Logika untuk filter pencarian
-        $searchQuery = $request->input('search');
-        $filteredKaryawan = collect($karyawanData)->when($searchQuery, function ($collection) use ($searchQuery) {
-            return $collection->filter(function ($item) use ($searchQuery) {
-                // Cari berdasarkan nama, nik, department, atau jabatan
-                return str_contains(strtolower($item['nama']), strtolower($searchQuery)) ||
-                       str_contains(strtolower($item['nik']), strtolower($searchQuery)) ||
-                       str_contains(strtolower($item['department']), strtolower($searchQuery));
-            });
-        });
-
-        // Logika Paginasi manual
-        $page = $request->input('page', 1);
-        $perPage = 8;
-        $paginatedKaryawan = new LengthAwarePaginator(
-            $filteredKaryawan->forPage($page, $perPage),
-            $filteredKaryawan->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
-        
-        // Mengambil nilai filter bulan dan tahun dari request
-        $selectedBulan = $request->input('bulan', 'Mei');
-        $selectedTahun = $request->input('tahun', '2025');
-
+        // 5. Kirim data ke view
         return view('rekap-absensi.index', [
-            'karyawan' => $paginatedKaryawan,
+            'karyawan' => $karyawan,
             'rekapAbsensi' => $rekapAbsensi,
-            'selectedBulan' => $selectedBulan,
+            'selectedBulan' => $selectedBulanName,
             'selectedTahun' => $selectedTahun,
         ]);
     }
 
+    /**
+     * Menampilkan halaman untuk scan QR Code.
+     */
     public function showScanPage()
     {
         return view('kehadiran-scan.index');
@@ -103,10 +128,9 @@ class AbsensiController extends Controller
 
         // 3. Logika untuk Absen MASUK
         if ($action == 'masuk') {
-
             $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)
-                                    ->whereDate('tanggal', $today)
-                                    ->first();
+                ->whereDate('tanggal', $today)
+                ->first();
 
             if ($absensiHariIni) {
                 return back()->with('error', "{$karyawan->nama_karyawan} sudah melakukan absen masuk hari ini.");
@@ -123,10 +147,9 @@ class AbsensiController extends Controller
 
         // 4. Logika untuk Absen PULANG
         if ($action == 'pulang') {
-          
             $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)
-                                    ->whereDate('tanggal', $today)
-                                    ->first();
+                ->whereDate('tanggal', $today)
+                ->first();
 
             if (!$absensiHariIni) {
                 return back()->with('error', "{$karyawan->nama_karyawan} belum melakukan absen masuk hari ini.");
