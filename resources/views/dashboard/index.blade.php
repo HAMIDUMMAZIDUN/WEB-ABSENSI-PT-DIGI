@@ -118,12 +118,12 @@
                                 <table class="w-full text-sm text-left text-gray-500">
                                     <thead class="text-xs text-gray-700 uppercase bg-gray-50">
                                         <tr>
-                                            <th scope="col" class="py-3 px-6 w-12 text-center">No.</th>
-                                            <th scope="col" class="py-3 px-6">Employee</th>
-                                            <th scope="col" class="py-3 px-6">Position</th>
-                                            <th scope="col" class="py-3 px-6">Date</th>
-                                            <th scope="col" class="py-3 px-6">Clock In</th>
-                                            <th scope="col" class="py-3 px-6">Clock Out</th>
+                                            <th scope="col" class="py-3 px-6 w-12 text-center">No</th>
+                                            <th scope="col" class="py-3 px-6">Nama Karyawan</th>
+                                            <th scope="col" class="py-3 px-6">Bagian</th>
+                                            <th scope="col" class="py-3 px-6">Tanggal</th>
+                                            <th scope="col" class="py-3 px-6">Waktu masuk</th>
+                                            <th scope="col" class="py-3 px-6">Waktu Pulang</th>
                                             <th scope="col" class="py-3 px-6">Detail</th>
                                         </tr>
                                     </thead>
