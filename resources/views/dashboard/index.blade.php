@@ -18,9 +18,6 @@
                 <div class="bg-white p-6 rounded-2xl shadow-lg shadow-gray-200/50 flex flex-col items-center text-center">
                     <p id="date-display" class="font-semibold text-gray-500 tracking-wide">Memuat tanggal...</p>
                     <p id="time-display" class="text-5xl font-bold text-gray-800 my-2">00:00:00</p>
-                    <button class="mt-4 w-full bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl hover:bg-emerald-600 transition-all duration-300 shadow-md shadow-emerald-500/30 hover:shadow-lg hover:shadow-emerald-500/40 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2">
-                        Lihat Data Kehadiran
-                    </button>
                 </div>
 
                 <!-- Kartu Slider Absensi Karyawan dengan Splide.js -->
@@ -28,28 +25,49 @@
                     <div class="splide__track">
                         <ul class="splide__list" style="display: flex;">
                             @if(isset($karyawanWithAbsensi) && !$karyawanWithAbsensi->isEmpty())
-                                @foreach($karyawanWithAbsensi as $karyawan)
-                                <li class="splide__slide">
-                                    <div class="p-6">
-                                        <h3 class="font-bold text-xl mb-3">Jam Masuk & Pulang</h3>
-                                        <div class="space-y-1 min-h-[90px]">
-                                            <p class="font-semibold text-lg truncate" title="{{ $karyawan->nama_karyawan }}">{{ $karyawan->nama_karyawan }}</p>
-                                            <p class="text-sm text-white/90">Sudah absen masuk pukul <strong>{{ $karyawan->jam_masuk_str }}</strong></p>
-                                            @if($karyawan->jam_pulang_str)
-                                                <p class="text-sm text-white/90">Sudah absen pulang pukul <strong>{{ $karyawan->jam_pulang_str }}</strong></p>
-                                            @else
-                                                <p class="text-sm text-white/90">Belum Absen pulang</p>
-                                            @endif
-                                        </div>
-                                        <div class="mt-5">
-                                            <span class="text-xs font-medium text-white/80">Durasi kerja saat ini</span>
-                                            <div class="w-full bg-white/30 rounded-full h-2 mt-1.5">
-                                                <div class="bg-white h-2 rounded-full transition-all duration-500" style="width: {{ round($karyawan->durasi_persen) }}%"></div>
+                              @foreach($karyawanWithAbsensi as $karyawan)
+                                {{-- Cek apakah karyawan ini memiliki data absensi untuk hari ini --}}
+                                @if($karyawan->absensiHariIni)
+                                    <li class="splide__slide" 
+                                        {{-- Mengambil data jam dari relasi absensiHariIni --}}
+                                        data-jam-masuk="{{ $karyawan->absensiHariIni->jam_masuk }}" 
+                                        data-jam-pulang="{{ $karyawan->absensiHariIni->jam_pulang }}">
+                                        
+                                        <div class="p-6">
+                                            <h3 class="font-bold text-xl mb-3">Jam Masuk & Pulang</h3>
+                                            <div class="space-y-1 min-h-[90px]">
+                                                <p class="font-semibold text-lg truncate" title="{{ $karyawan->nama_karyawan }}">{{ $karyawan->nama_karyawan }}</p>
+                                                
+                                                {{-- Menampilkan jam masuk dari relasi --}}
+                                                <p class="text-sm text-white/90">
+                                                    Sudah absen masuk pukul <strong>{{ \Carbon\Carbon::parse($karyawan->absensiHariIni->jam_masuk)->format('H:i:s') }}</strong>
+                                                </p>
+                                                
+                                                {{-- Cek dan tampilkan jam pulang dari relasi --}}
+                                                @if($karyawan->absensiHariIni->jam_pulang)
+                                                    <p class="text-sm text-white/90">
+                                                        Sudah absen pulang pukul <strong>{{ \Carbon\Carbon::parse($karyawan->absensiHariIni->jam_pulang)->format('H:i:s') }}</strong>
+                                                    </p>
+                                                @else
+                                                    <p class="text-sm text-white/90">Belum Absen pulang</p>
+                                                @endif
+                                            </div>
+                                            <div class="mt-5">
+                                                <span class="text-xs font-medium text-white/80">sisa waktu kerja hari ini</span>
+                                                
+                                                <div class="durasi-timer font-mono text-2xl font-bold tracking-wider my-1">
+                                                    00:00:00
+                                                </div>
+                                                
+                                                <div class="w-full bg-white/30 rounded-full h-2">
+                                                    {{-- Logika progress bar perlu disesuaikan di controller jika perlu --}}
+                                                    <div class="bg-white h-2 rounded-full transition-all duration-500" style="width: 50%"></div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </li>
-                                @endforeach
+                                    </li>
+                                @endif
+                            @endforeach
                             @else
                                 <li class="splide__slide">
                                     <div class="p-6 text-center flex items-center justify-center min-h-[218px]">
@@ -62,14 +80,11 @@
                             @endif
                         </ul>
                     </div>
+                    
+                    {{-- Bagian panah navigasi tidak diubah, jadi saya singkat --}}
                     @if(isset($karyawanWithAbsensi) && $karyawanWithAbsensi->count() > 1)
                     <div class="splide__arrows">
-                        <button class="splide__arrow splide__arrow--prev absolute top-1/2 -translate-y-1/2 left-2 bg-white/20 hover:bg-white/40 disabled:opacity-50 transition-all p-2 rounded-full focus:outline-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
-                        </button>
-                        <button class="splide__arrow splide__arrow--next absolute top-1/2 -translate-y-1/2 right-2 bg-white/20 hover:bg-white/40 disabled:opacity-50 transition-all p-2 rounded-full focus:outline-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
-                        </button>
+                        {{-- ... kode panah prev/next Anda ... --}}
                     </div>
                     @endif
                 </div>
@@ -98,7 +113,7 @@
                                             <th scope="col" class="py-3 px-6">Waktu Pulang</th>
                                             <th scope="col" class="py-3 px-6">Detail</th>
                                         </tr>
-                                    </thead>
+                                    </thead>                       
                                     <tbody>
                                         @foreach ($chunk as $item)
                                         <tr class="@if($loop->odd) bg-white @else bg-emerald-50 @endif border-b hover:bg-emerald-100 transition-colors duration-200">
@@ -116,21 +131,35 @@
                                             </td>
                                             <td class="py-4 px-6 font-medium text-gray-800">{{ $item->bagian }}</td>
                                             <td class="py-4 px-6 font-medium text-gray-800">{{ now()->format('d/m/Y') }}</td>
-                                            <td class="py-4 px-6 font-medium text-gray-800">{{ $item->jam_masuk_str ?? '--:--' }}</td>
-                                            <td class="py-4 px-6 font-medium text-gray-800">{{ $item->jam_pulang_str ?? '--:--' }}</td>
+                                            <td class="py-4 px-6 font-medium text-gray-800">
+                                                {{-- Cek jika ada data absensi hari ini, lalu tampilkan jam masuk --}}
+                                                @if($item->absensiHariIni)
+                                                    {{ \Carbon\Carbon::parse($item->absensiHariIni->jam_masuk)->format('H:i:s') }}
+                                                @else
+                                                    --:--
+                                                @endif
+                                            </td>
+                                            <td class="py-4 px-6 font-medium text-gray-800">
+                                                {{-- Cek jika ada jam pulang, lalu tampilkan --}}
+                                                @if($item->absensiHariIni && $item->absensiHariIni->jam_pulang)
+                                                    {{ \Carbon\Carbon::parse($item->absensiHariIni->jam_pulang)->format('H:i:s') }}
+                                                @else
+                                                    --:--
+                                                @endif
+                                            </td>
                                             <td class="py-4 px-6">
-                                                {{-- Tombol Detail Diperbarui dengan data attributes --}}
+                                                {{-- Tombol Detail tidak berubah --}}
                                                 <button class="detail-button bg-green-100 text-green-700 text-xs font-bold py-2 px-4 rounded-lg hover:bg-green-200"
-                                                    data-nama="{{ $item->nama_karyawan }}"
-                                                    data-email="{{ $item->email }}"
-                                                    data-foto="{{ $item->foto ?? 'https://i.pravatar.cc/150?u=' . $item->email }}"
-                                                    data-nik="{{ $item->nik }}"
-                                                    data-jabatan="{{ $item->bagian }}"
-                                                    data-role="{{ $item->role }}"
-                                                    data-status="{{ $item->status }}"
-                                                    data-bergabung="{{ \Carbon\Carbon::parse($item->tanggal_bergabung)->isoFormat('D MMMM YYYY') }}"
-                                                    data-kontak="{{ $item->kontak }}"
-                                                    data-alamat="{{ $item->alamat }}">
+                                                        data-nama="{{ $item->nama_karyawan }}"
+                                                        data-email="{{ $item->email }}"
+                                                        data-foto="{{ $item->foto ?? 'https://i.pravatar.cc/150?u=' . $item->email }}"
+                                                        data-nik="{{ $item->nik }}"
+                                                        data-jabatan="{{ $item->bagian }}"
+                                                        data-role="{{ $item->role }}"
+                                                        data-status="{{ $item->status }}"
+                                                        data-bergabung="{{ \Carbon\Carbon::parse($item->tanggal_bergabung)->isoFormat('D MMMM YYYY') }}"
+                                                        data-kontak="{{ $item->kontak }}"
+                                                        data-alamat="{{ $item->alamat }}">
                                                     Lihat
                                                 </button>
                                             </td>
@@ -220,73 +249,140 @@
             </div>
         </div>
     </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==================================================
+    // BAGIAN 1: KUMPULAN SEMUA FUNGSI
+    // ==================================================
+
+    /**
+     * Fungsi untuk menambahkan angka 0 di depan jika angka < 10.
+     * Contoh: 7 -> "07"
+     */
+    function padZero(num) {
+        return num.toString().padStart(2, '0');
+    }
+
+    /**
+     * Fungsi untuk mengupdate jam & tanggal live di pojok kanan atas.
+     */
+    function updateLiveClock() {
+        const timeEl = document.getElementById('time-display');
+        const dateEl = document.getElementById('date-display');
+        if (!timeEl || !dateEl) return;
+
+        const now = new Date();
+        // Menggunakan toLocaleTimeString 'en-GB' untuk format HH:MM:SS
+        timeEl.textContent = now.toLocaleTimeString('en-GB');
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        // Menggunakan 'id-ID' untuk format tanggal Bahasa Indonesia
+        dateEl.textContent = now.toLocaleDateString('id-ID', dateOptions);
+    }
 
 
-    <!-- 1. Sertakan library Splide.js dari CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    /**
+     * Fungsi untuk memulai timer hitung mundur sisa waktu kerja.
+     * @param {HTMLElement} slideElement - Elemen slide yang berisi data absensi.
+     */
+    function startCountdownTimer(slideElement) {
+        const jamMasukStr = slideElement.dataset.jamMasuk;
+        const jamPulangStr = slideElement.dataset.jamPulang;
+        const timerDisplay = slideElement.querySelector('.durasi-timer');
+        const progressBar = slideElement.querySelector('.bg-white.h-2.rounded-full');
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
+        if (!timerDisplay || !progressBar) return;
+
+        // --- TENTUKAN TARGET JAM PULANG DI SINI ---
+        const JAM_PULANG_TARGET = 17; // Jam 17 (5 sore)
+        const MENIT_PULANG_TARGET = 0;  // Menit 00
+        // -------------------------------------------
         
-        // Fungsi untuk memperbarui jam & tanggal
-        function updateLiveClock() {
-            const timeEl = document.getElementById('time-display');
-            const dateEl = document.getElementById('date-display');
-            if (!timeEl || !dateEl) return;
+        const jamMasuk = new Date(jamMasukStr.replace(" ", "T"));
+        const targetWaktuPulang = new Date();
+        targetWaktuPulang.setHours(JAM_PULANG_TARGET, MENIT_PULANG_TARGET, 0, 0);
 
+        if (!jamMasukStr) {
+            timerDisplay.textContent = "Belum Masuk";
+            progressBar.style.width = '0%';
+            return;
+        }
+
+        if (jamPulangStr) {
+            const jamPulang = new Date(jamPulangStr.replace(" ", "T"));
+            const diffMs = jamPulang - jamMasuk;
+            
+            if (diffMs > 0) {
+                const hours = Math.floor(diffMs / 3600000);
+                const minutes = Math.floor((diffMs % 3600000) / 60000);
+                timerDisplay.textContent = `Kerja: ${padZero(hours)}j ${padZero(minutes)}m`;
+            } else {
+                timerDisplay.textContent = "Selesai";
+            }
+            
+            progressBar.style.width = '100%';
+            progressBar.classList.add('bg-blue-300');
+            return;
+        }
+
+        const timerInterval = setInterval(() => {
             const now = new Date();
-            const timeString = now.toLocaleTimeString('en-GB');
-            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const dateString = now.toLocaleDateString('id-ID', dateOptions);
+            const diffMs = targetWaktuPulang - now;
+            
+            const totalWorkDurationMs = targetWaktuPulang - jamMasuk;
+            const elapsedDurationMs = now - jamMasuk;
 
-            timeEl.textContent = timeString;
-            dateEl.textContent = dateString;
-        }
-        setInterval(updateLiveClock, 1000);
-        updateLiveClock();
+            if (totalWorkDurationMs > 0 && elapsedDurationMs > 0) {
+                 let percentage = (elapsedDurationMs / totalWorkDurationMs) * 100;
+                 percentage = Math.min(percentage, 100);
+                 progressBar.style.width = `${percentage}%`;
+            } else {
+                 progressBar.style.width = '0%';
+            }
 
-        // Inisialisasi slider absensi
-        var absensiSlider = document.getElementById('absensi-slider');
-        if (absensiSlider && absensiSlider.querySelectorAll('.splide__slide').length > 1) {
-            new Splide(absensiSlider, { type: 'loop', perPage: 1, pagination: false, arrows: true }).mount();
-        }
+            if (diffMs <= 0) {
+                clearInterval(timerInterval);
+                timerDisplay.textContent = "Waktunya Pulang";
+                progressBar.style.width = '100%';
+                return;
+            }
 
-        // Inisialisasi slider tabel karyawan
-        var tabelSlider = document.getElementById('tabel-karyawan-slider');
-        if (tabelSlider && tabelSlider.querySelectorAll('.splide__slide').length > 1) {
-            new Splide(tabelSlider, { type: 'slide', perPage: 1, pagination: false, arrows: true, drag: true }).mount();
-        }
+            const hours = Math.floor(diffMs / 3600000);
+            const minutes = Math.floor((diffMs % 3600000) / 60000);
+            const seconds = Math.floor((diffMs % 60000) / 1000);
 
-        // ===================================
-        // Logika untuk Modal Detail Karyawan
-        // ===================================
+            timerDisplay.textContent = `${padZero(hours)}:${padZero(minutes)}:${padZero(seconds)}`;
+        }, 1000);
+    }
+
+    /**
+     * Fungsi untuk setup dan handling modal detail karyawan.
+     */
+    function setupModal() {
         const modal = document.getElementById('detail-modal');
         const modalContent = document.getElementById('modal-content');
         const closeModalButton = document.getElementById('close-modal-button');
         const detailButtons = document.querySelectorAll('.detail-button');
+        
+        if (!modal) return;
 
         function openModal() {
             modal.classList.remove('hidden');
             setTimeout(() => {
                 modalContent.classList.remove('scale-95', 'opacity-0');
-                modalContent.classList.add('scale-100', 'opacity-100');
-            }, 50); // Small delay for transition
+            }, 50);
         }
 
         function closeModal() {
             modalContent.classList.add('scale-95', 'opacity-0');
-            modalContent.classList.remove('scale-100', 'opacity-100');
             setTimeout(() => {
                 modal.classList.add('hidden');
-            }, 300); // Match transition duration
+            }, 300);
         }
 
         detailButtons.forEach(button => {
             button.addEventListener('click', function() {
                 const data = this.dataset;
-                
-                // Mengisi data ke dalam modal
                 document.getElementById('modal-foto').src = data.foto;
                 document.getElementById('modal-nama').textContent = data.nama;
                 document.getElementById('modal-email').textContent = data.email;
@@ -297,19 +393,46 @@
                 document.getElementById('modal-bergabung').textContent = data.bergabung;
                 document.getElementById('modal-kontak').textContent = data.kontak;
                 document.getElementById('modal-alamat').textContent = data.alamat;
-
                 openModal();
             });
         });
 
-        // Event listener untuk menutup modal
         closeModalButton.addEventListener('click', closeModal);
-        modal.addEventListener('click', function(event) {
-            if (event.target === modal) {
-                closeModal();
-            }
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) closeModal();
         });
-    });
-    </script>
+    }
+
+    // ==================================================
+    // BAGIAN 2: MENJALANKAN SEMUA FUNGSI
+    // ==================================================
+    
+    // 1. Jalankan jam live
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    // 2. Inisialisasi slider absensi DAN timer di dalamnya
+    const absensiSliderEl = document.getElementById('absensi-slider');
+    if (absensiSliderEl) {
+        const slides = absensiSliderEl.querySelectorAll('.splide__slide[data-jam-masuk]');
+        if (slides.length > 0) {
+            new Splide(absensiSliderEl, { type: 'loop', perPage: 1, pagination: false, arrows: true }).mount();
+            slides.forEach(slide => {
+                startCountdownTimer(slide);
+            });
+        }
+    }
+
+    // 3. Inisialisasi slider tabel karyawan
+    const tabelSliderEl = document.getElementById('tabel-karyawan-slider');
+    if (tabelSliderEl && tabelSliderEl.querySelectorAll('.splide__slide').length > 1) {
+        new Splide(tabelSliderEl, { type: 'slide', perPage: 1, pagination: false, arrows: true, drag: true }).mount();
+    }
+
+    // 4. Inisialisasi logika modal
+    setupModal();
+
+});
+</script>
 
 </x-app-layout>

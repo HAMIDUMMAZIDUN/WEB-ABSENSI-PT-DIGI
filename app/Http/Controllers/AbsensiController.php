@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
+use App\Models\Karyawan; 
+use App\Models\Absensi;  
+use Carbon\Carbon;       
 
 class AbsensiController extends Controller
 {
@@ -37,8 +39,6 @@ class AbsensiController extends Controller
                 }
             }
         }
-        // ------------------- AKHIR DARI DATA DUMMY -------------------
-
 
         // Logika untuk filter pencarian
         $searchQuery = $request->input('search');
@@ -72,5 +72,78 @@ class AbsensiController extends Controller
             'selectedBulan' => $selectedBulan,
             'selectedTahun' => $selectedTahun,
         ]);
+    }
+
+    public function showScanPage()
+    {
+        return view('kehadiran-scan.index');
+    }
+
+    /**
+     * Method untuk menyimpan data scan absensi (masuk dan pulang).
+     */
+    public function storeScan(Request $request)
+    {
+        // 1. Validasi input
+        $request->validate([
+            'karyawan_id' => 'required',
+            'action' => 'required|in:masuk,pulang',
+        ]);
+
+        $karyawanId = $request->input('karyawan_id');
+        $action = $request->input('action');
+        $today = Carbon::today();
+
+        // 2. Cari karyawan berdasarkan ID yang diinput
+        $karyawan = Karyawan::find($karyawanId);
+
+        if (!$karyawan) {
+            return back()->with('error', "ID Karyawan '{$karyawanId}' tidak ditemukan.");
+        }
+
+        // 3. Logika untuk Absen MASUK
+        if ($action == 'masuk') {
+
+            $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)
+                                    ->whereDate('tanggal', $today)
+                                    ->first();
+
+            if ($absensiHariIni) {
+                return back()->with('error', "{$karyawan->nama_karyawan} sudah melakukan absen masuk hari ini.");
+            }
+
+            Absensi::create([
+                'karyawan_id' => $karyawan->id,
+                'tanggal' => $today,
+                'jam_masuk' => Carbon::now(),
+            ]);
+
+            return back()->with('success', "Absen Masuk berhasil: Selamat datang, {$karyawan->nama_karyawan}!");
+        }
+
+        // 4. Logika untuk Absen PULANG
+        if ($action == 'pulang') {
+          
+            $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)
+                                    ->whereDate('tanggal', $today)
+                                    ->first();
+
+            if (!$absensiHariIni) {
+                return back()->with('error', "{$karyawan->nama_karyawan} belum melakukan absen masuk hari ini.");
+            }
+
+            if ($absensiHariIni->jam_pulang) {
+                return back()->with('error', "{$karyawan->nama_karyawan} sudah melakukan absen pulang hari ini.");
+            }
+
+            // Update record dengan jam pulang
+            $absensiHariIni->update([
+                'jam_pulang' => Carbon::now(),
+            ]);
+
+            return back()->with('success', "Absen Pulang berhasil: Terima kasih, {$karyawan->nama_karyawan}!");
+        }
+
+        return back()->with('error', 'Aksi tidak dikenal.');
     }
 }

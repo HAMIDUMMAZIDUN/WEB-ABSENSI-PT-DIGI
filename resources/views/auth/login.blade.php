@@ -36,22 +36,35 @@
             </div>
 
             <!-- Password Input -->
-            <div class="relative">
+            <div class="relative" x-data="{ show: false }">
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                     <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
                     </svg>
                 </div>
+
                 <x-text-input 
                     id="password" 
-                    class="block w-full pl-10"
-                    type="password"
+                    class="block w-full pl-10 pr-10"
+                    ::type="show ? 'text' : 'password'"
                     name="password"
                     required 
                     placeholder="Password"
                     autocomplete="current-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                    <button type="button" @click="show = !show" class="text-gray-400 hover:text-gray-600">
+                        <svg x-show="!show" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                        </svg>
+                        <svg x-show="show" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.243 4.243L6.228 6.228" />
+                        </svg>
+                    </button>
+                </div>
             </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
 
             <!-- Remember Me & Forgot Password -->
             <div class="flex items-center justify-between">

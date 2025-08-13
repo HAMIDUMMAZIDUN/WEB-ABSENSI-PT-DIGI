@@ -11,10 +11,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-       
+        // Panggil UserSeeder yang baru Anda buat
         $this->call([
-            AdminUserSeeder::class,
-            MasterKaryawanSeeder::class,
+            UserSeeder::class,         
         ]);
     }
 }

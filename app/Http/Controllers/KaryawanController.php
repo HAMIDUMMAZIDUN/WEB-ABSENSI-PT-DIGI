@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\MasterKaryawan;
+use App\Models\Karyawan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -36,24 +37,44 @@ class KaryawanController extends Controller
             'search' => $search
         ]);
     }
+    
+    /**
+     * Menampilkan halaman dashboard.
+     */
+    public function dashboard() 
+    {
+        // Mengambil data karyawan beserta absensi hari ini
+        $karyawanWithAbsensi = Karyawan::with('absensiHariIni')->get();
+        
+        // Mengirim data ke view 'dashboard'
+        return view('dashboard.index', [
+            'karyawanWithAbsensi' => $karyawanWithAbsensi, 
+        ]);
+    } 
 
+    /**
+     * Menampilkan form untuk membuat karyawan baru.
+     */
     public function create()
     {
         return view('karyawan.create');
     }
 
+    /**
+     * Menyimpan data karyawan baru ke database.
+     */
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'nama'        => 'required|string|max:255',
-            'email'       => 'required|email|unique:master_karyawan,email',
-            'nik'         => 'required|digits:16|unique:master_karyawan,nik',
-            'phone'       => 'required|string|max:20',
-            'alamat'      => 'required|string',
-            'dept'        => 'required|string',
-            'role'        => 'required|string',
-            'join_date'   => 'required|date_format:d/m/Y',
-            'photo'       => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'nama'      => 'required|string|max:255',
+            'email'     => 'required|email|unique:master_karyawan,email',
+            'nik'       => 'required|digits:16|unique:master_karyawan,nik',
+            'phone'     => 'required|string|max:20',
+            'alamat'    => 'required|string',
+            'dept'      => 'required|string',
+            'role'      => 'required|string',
+            'join_date' => 'required|date_format:d/m/Y',
+            'photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $dataToStore = $validatedData;
@@ -67,11 +88,11 @@ class KaryawanController extends Controller
         }
 
         switch ($validatedData['dept']) {
-            case 'Engineer': $dataToStore['dept_colour'] = '#EF4444'; break; // Tailwind's red-500
-            case 'Marketing': $dataToStore['dept_colour'] = '#22C55E'; break; // Tailwind's green-500
-            case 'Finance': $dataToStore['dept_colour'] = '#A855F7'; break; // Tailwind's purple-500
-            case 'Product': $dataToStore['dept_colour'] = '#6366F1'; break; // Tailwind's indigo-500
-            default: $dataToStore['dept_colour'] = '#6B7280'; // Tailwind's gray-500
+            case 'Engineer': $dataToStore['dept_colour'] = '#EF4444'; break; 
+            case 'Marketing': $dataToStore['dept_colour'] = '#22C55E'; break; 
+            case 'Finance': $dataToStore['dept_colour'] = '#A855F7'; break; 
+            case 'Product': $dataToStore['dept_colour'] = '#6366F1'; break; 
+            default: $dataToStore['dept_colour'] = '#6B7280'; 
         }
         $dataToStore['status'] = 'aktif';
         $dataToStore['status_colour'] = 'green';
@@ -83,7 +104,7 @@ class KaryawanController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Menampilkan form untuk mengedit data karyawan.
      */
     public function edit(MasterKaryawan $karyawan)
     {
@@ -91,7 +112,7 @@ class KaryawanController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data karyawan di database.
      */
     public function update(Request $request, MasterKaryawan $karyawan)
     {
@@ -141,7 +162,7 @@ class KaryawanController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus data karyawan dari database.
      */
     public function destroy(MasterKaryawan $karyawan)
     {

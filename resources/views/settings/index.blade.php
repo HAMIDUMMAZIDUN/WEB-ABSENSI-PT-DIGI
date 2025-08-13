@@ -78,11 +78,6 @@
                                 <option value="en" {{ $settings['language'] == 'en' ? 'selected' : '' }}>ENG</option>
                             </select>
                         </section>
-
-                        {{-- Tombol Simpan --}}
-                        <div class="mt-10 flex justify-end">
-                            <button type="submit" class="inline-flex justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">Simpan Perubahan</button>
-                        </div>
                     </form>
                 </div>
             </div>

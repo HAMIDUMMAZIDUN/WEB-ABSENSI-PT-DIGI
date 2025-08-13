@@ -43,6 +43,14 @@
         </div>
     </div>
 
+     {{-- Tombol Tambah Data --}}
+        <div class="flex justify-end">
+            <a href="{{ route('karyawan.create') }}" class="flex items-center px-6 py-3 space-x-2 font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                <span>Tambah Data</span>
+            </a>
+        </div>
+
     {{-- Tabel Data --}}       
     <div id="karyawan-data-container" class="overflow-x-auto">
         {{-- Tampilkan pesan loading, awalnya disembunyikan --}}
@@ -60,14 +68,6 @@
         {{-- Paginasi --}}
         <div class="flex-grow">
             {{ $employees->links() }}
-        </div>
-
-        {{-- Tombol Tambah Data --}}
-        <div class="flex justify-end">
-            <a href="{{ route('karyawan.create') }}" class="flex items-center px-6 py-3 space-x-2 font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                <span>Tambah Data</span>
-            </a>
         </div>
     </div>
             <script>

@@ -10,9 +10,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
         // Konfigurasi Tailwind
         tailwind.config = {
@@ -28,9 +30,6 @@
 
         // Skrip Tema yang Diperbaiki untuk mencegah FOUC (Flash of Unstyled Content)
         ;(function() {
-            // Prioritas 1: localStorage (pilihan terakhir di browser ini).
-            // Prioritas 2: Database (pengaturan tersimpan di akun).
-            // Prioritas 3: Default ('light').
             const theme = localStorage.getItem('theme') || '{{ Auth::user()?->settings['theme'] ?? 'light' }}';
 
             if (theme === 'dark') {
@@ -62,7 +61,7 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                     <span class="ml-3 font-semibold">Rekap Absensi</span>
                 </a>
-                <a href="{{ route('scan.kehadiran') }}"  class="flex items-center px-4 py-3 rounded-xl {{ request()->routeIs('scan.kehadiran') ? 'bg-green-500 text-white shadow-lg' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700' }}">
+                <a href="{{ route('kehadiran.scan.show') }}"  class="flex items-center px-4 py-3 rounded-xl {{ request()->routeIs('kehadiran.scan.show') ? 'bg-green-500 text-white shadow-lg' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700' }}">
                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 00-2-2H5z"></path></svg>
                     <span class="ml-3 font-semibold">Scan Kehadiran</span>
                 </a>
@@ -105,62 +104,105 @@
                 </div>
             </div>
 
-            <div x-data="calendar" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-sm">
+            <!--nampilin kalender-->
+            <div x-data="calendar()" x-init="init()" class="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-sm">
                 <div class="flex justify-between items-center mb-4">
-                    <h4 class="font-bold text-lg text-gray-900 dark:text-white" x-text="`${monthName} ${year}`"></h4>
+                    <div class="flex items-center gap-2">
+                        <select x-model.number="month" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-1.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                            <template x-for="(monthName, index) in monthOptions" :key="index">
+                                <option :value="index" x-text="monthName"></option>
+                            </template>
+                        </select>                       
+                    </div>
+
                     <div class="text-gray-500 dark:text-gray-400">
-                        <button @click="changeMonth(-1)" class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg></button>
-                        <button @click="changeMonth(1)" class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg></button>
+                        <button @click="changeMonth(-1)" type="button" class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                        </button>
+                        <button @click="changeMonth(1)" type="button" class="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                        </button>
                     </div>
                 </div>
+
                 <div class="grid grid-cols-7 gap-1 text-center text-sm">
-                    <template x-for="day in dayNames"><div class="font-semibold text-gray-400" x-text="day"></div></template>
+                    <template x-for="day in dayNames" :key="day"><div class="font-semibold text-gray-400" x-text="day"></div></template>
+                    
                     <template x-for="blankday in blankDays"><div></div></template>
-                    <template x-for="day in daysInMonth">
-                        <div x-text="day" class="p-1.5 rounded-full cursor-pointer" :class="{'bg-green-500 text-white font-bold': isToday(day), 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700': !isToday(day)}"></div>
+                    
+                    <template x-for="day in daysInMonth" :key="day">
+                        <div x-text="day" class="p-1.5 rounded-full cursor-pointer" 
+                            :class="{
+                                'bg-green-500 text-white font-bold': isToday(day), 
+                                'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700': !isToday(day)
+                            }">
+                        </div>
                     </template>
                 </div>
             </div>
         </aside>
     </div>
-
-    <script>
-       document.addEventListener('alpine:init', () => {
-        Alpine.data('calendar', () => ({
-            currentDate: new Date(),
-            dayNames: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-            monthName: '',
-            year: '',
+<!--script-->
+   <script>
+    function calendar() {
+        return {
+            // Data dan State
+            date: new Date(),
+            month: null,
+            year: null,
             daysInMonth: [],
             blankDays: [],
+            
+            // Opsi untuk Tampilan
+            dayNames: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+            monthOptions: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+            yearOptions: ['2020', '2021', '2022', '2023', '2024', '2025','2026', '2027', '2028', '2029', '2030',],
+
+            // Fungsi Inisialisasi
             init() {
-                this.updateCalendar();
+                this.month = this.date.getMonth();
+                this.year = this.date.getFullYear();
+                
+                // Membuat opsi tahun (10 tahun ke belakang dan ke depan)
+                for (let i = this.year - 10; i <= this.year + 10; i++) {
+                    this.yearOptions.push(i);
+                }
+
+                this.getCalendarDetails();
+
+                // Awasi perubahan pada 'month' dan 'year', lalu update kalender
+                this.$watch('month', () => this.getCalendarDetails());
+                this.$watch('year', () => this.getCalendarDetails());
             },
-            updateCalendar() {
-                const date = this.currentDate;
-                this.year = date.getFullYear();
-                this.monthName = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(date);
-                const firstDayOfMonth = new Date(this.year, date.getMonth(), 1).getDay();
-                const totalDaysInMonth = new Date(this.year, date.getMonth() + 1, 0).getDate();
-                this.blankDays = Array.from({ length: firstDayOfMonth });
-                this.daysInMonth = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
+
+            // Fungsi Utama untuk Generate Kalender
+            getCalendarDetails() {
+                const firstDay = new Date(this.year, this.month, 1);
+                const lastDay = new Date(this.year, this.month + 1, 0);
+
+                // Hitung kotak kosong di awal bulan
+                this.blankDays = Array(firstDay.getDay()).fill(null);
+
+                // Isi array tanggal dalam sebulan
+                this.daysInMonth = Array.from({ length: lastDay.getDate() }, (_, i) => i + 1);
             },
+
+            // Fungsi untuk Cek Hari Ini
             isToday(day) {
                 const today = new Date();
-                return day === today.getDate() &&
-                       this.currentDate.getMonth() === today.getMonth() &&
-                       this.year === today.getFullYear();
+                return day === today.getDate() && this.month === today.getMonth() && this.year === today.getFullYear();
             },
-            changeMonth(monthOffset) {
-                const newDate = new Date(this.currentDate);
-                newDate.setDate(1);
-                newDate.setMonth(newDate.getMonth() + monthOffset);
-                this.currentDate = newDate;
-                this.updateCalendar();
+
+            // Fungsi untuk Ganti Bulan
+            changeMonth(direction) {
+                let newDate = new Date(this.year, this.month);
+                newDate.setMonth(this.month + direction);
+                this.month = newDate.getMonth();
+                this.year = newDate.getFullYear();
             }
-        }));
-    });
-    </script>
+        }
+    }
+</script>
     
     @stack('scripts')
 </body>

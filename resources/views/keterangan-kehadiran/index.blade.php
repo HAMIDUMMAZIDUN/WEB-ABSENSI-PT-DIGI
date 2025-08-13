@@ -69,7 +69,6 @@
                         <th scope="col" class="py-3 px-6">Waktu Pulang</th>
                         <th scope="col" class="py-3 px-6">Status</th>
                         <th scope="col" class="py-3 px-6">Keterangan</th>
-                        <th scope="col" class="py-3 px-6 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -112,27 +111,7 @@
                                 {{ $item->status_kehadiran }}
                             </span>
                         </td>
-                        <td class="py-4 px-6 font-medium text-gray-800">{{ $item->keterangan_text }}</td>
-                        <td class="py-4 px-6">
-                            <div class="flex items-center justify-center gap-2">
-                                {{-- Tombol Edit --}}
-                                <button class="edit-button text-gray-400 hover:text-emerald-500"
-                                    data-id="{{ $item->id }}"
-                                    data-nama="{{ $item->nama_karyawan }}"
-                                    data-email="{{ $item->email }}"
-                                    data-bagian="{{ $item->bagian }}">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                                </button>
-                                {{-- Form Hapus --}}
-                                <form action="{{ route('karyawan.destroy', $item->id) }}" method="POST" class="delete-form">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-gray-400 hover:text-red-500">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
+                        <td class="py-4 px-6 font-medium text-gray-800">{{ $item->keterangan_text }}</td>                     
                     </tr>
                     @empty
                     <tr>
@@ -141,46 +120,6 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    <!-- Modal untuk Edit Karyawan -->
-    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg transform transition-all duration-300 scale-95 opacity-0" id="edit-modal-content">
-            <form id="edit-form" method="POST" action="">
-                @csrf
-                @method('PATCH')
-                <!-- Header Modal -->
-                <div class="flex justify-between items-center p-4 border-b">
-                    <h3 class="text-xl font-bold text-gray-800">Edit Data Karyawan</h3>
-                    <button type="button" id="close-edit-modal-button" class="text-gray-400 hover:text-gray-600">&times;</button>
-                </div>
-                <!-- Body Modal -->
-                <div class="p-6 space-y-4">
-                    <div>
-                        <label for="edit-nama" class="block text-sm font-medium text-gray-700">Nama Karyawan</label>
-                        <input type="text" id="edit-nama" name="nama_karyawan" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label for="edit-email" class="block text-sm font-medium text-gray-700">Email</label>
-                        <input type="email" id="edit-email" name="email" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label for="edit-bagian" class="block text-sm font-medium text-gray-700">Bagian</label>
-                        <select id="edit-bagian" name="bagian" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
-                            @foreach ($daftarBagian as $bagian)
-                                <option value="{{ $bagian }}">{{ $bagian }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <!-- Footer Modal -->
-                <div class="px-6 py-4 bg-gray-50 text-right rounded-b-2xl">
-                    <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">
-                        Simpan Perubahan
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 
