@@ -3,27 +3,49 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash; // Diperlukan untuk membandingkan token
 
 class PasswordController extends Controller
 {
+    // ... method lain ...
+
     /**
-     * Update the user's password.
+     * Memverifikasi OTP yang dikirim oleh pengguna.
      */
-    public function update(Request $request): RedirectResponse
+    public function verifyOtp(Request $request)
     {
-        $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+        // 1. Validasi input dari form
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|numeric',
         ]);
 
-        $request->user()->update([
-            'password' => Hash::make($validated['password']),
-        ]);
+        // 2. Cari data OTP di database berdasarkan email yang dikirim
+        // Diasumsikan Anda punya tabel `password_reset_tokens`
+        $passwordResetToken = DB::table('password_reset_tokens')
+                                ->where('email', $request->email)
+                                ->first();
 
-        return back()->with('status', 'password-updated');
+        // 3. Logika Pengecekan
+        if (!$passwordResetToken || !Hash::check($request->otp, $passwordResetToken->token)) {
+            // JIKA OTP SALAH atau tidak ditemukan
+            // ❌ Kembali ke halaman sebelumnya dengan pesan error.
+            return back()->withErrors(['otp' => 'Kode OTP yang Anda masukkan tidak valid atau sudah kedaluwarsa.']);
+        }
+        
+        // JIKA OTP BENAR
+        // ✅ Hapus token OTP agar tidak bisa digunakan lagi
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        // Simpan token unik ke session untuk dibawa ke halaman ganti password
+        // atau langsung redirect ke halaman ganti password dengan membawa email/token
+        session(['email_for_password_reset' => $request->email]);
+        
+        // Redirect ke halaman untuk memasukkan password baru
+        return redirect()->route('password.reset.form'); // Ganti dengan nama route form ganti password Anda
     }
+
+    // ... method lain untuk menampilkan form ganti password dan menyimpannya ...
 }
