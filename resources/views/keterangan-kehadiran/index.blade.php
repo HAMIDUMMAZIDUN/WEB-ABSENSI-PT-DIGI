@@ -43,10 +43,6 @@
                 <div><p class="text-gray-500 text-sm">Hadir</p><p class="font-bold text-xl">{{ $counts['hadir'] }}</p></div>
             </div>
             <div class="bg-white p-4 rounded-lg shadow-sm flex items-center gap-4">
-                <div class="bg-red-100 p-2 rounded-lg"><svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></div>
-                <div><p class="text-gray-500 text-sm">Alpha</p><p class="font-bold text-xl">{{ $counts['alpha'] }}</p></div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm flex items-center gap-4">
                 <div class="bg-orange-100 p-2 rounded-lg"><svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
                 <div><p class="text-gray-500 text-sm">Terlambat</p><p class="font-bold text-xl">{{ $counts['terlambat'] }}</p></div>
             </div>
@@ -128,8 +124,7 @@
                     </tr>
                     @empty
                     <tr>
-                        {{-- Sesuaikan colspan menjadi 9 karena ada tambahan kolom Aksi --}}
-                        <td colspan="9" class="text-center py-4 text-gray-500">Tidak ada data yang cocok dengan filter Anda.</td>
+                        <td colspan="8" class="text-center py-4 text-gray-500">Tidak ada data yang cocok dengan filter Anda.</td>
                     </tr>
                     @endforelse
                 </tbody>

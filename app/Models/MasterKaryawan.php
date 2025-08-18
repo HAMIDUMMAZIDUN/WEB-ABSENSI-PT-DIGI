@@ -23,16 +23,21 @@ class MasterKaryawan extends Model
      */
     protected $fillable = [
     'nik',
-    'nama',
+    'nama_karyawan',
     'email',
     'photo', 
     'phone',
     'alamat',
-    'dept',
+    'bagian',
     'dept_colour',
     'role',
     'join_date',
     'status',
     'status_colour'
 ];
+
+    public function absensi()
+    {
+        return $this->hasMany(\App\Models\Absensi::class, 'karyawan_id');
+    }
 }

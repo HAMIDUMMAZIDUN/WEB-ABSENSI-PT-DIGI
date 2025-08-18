@@ -2,31 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Absensi;
-use App\Models\Karyawan; 
+use App\Models\Karyawan;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Menampilkan halaman dashboard.
-     * Logika baru: Ambil semua karyawan aktif, lalu pasangkan dengan data absensi hari ini.
+     * Menampilkan halaman dashboard dengan fungsionalitas pencarian.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        $semuaKaryawan = Karyawan::where('status', 'aktif')->orderBy('nama_karyawan', 'asc')->get();
-        $absensiHariIni = Absensi::whereDate('tanggal', Carbon::today())
-                                 ->get()
-                                 ->keyBy('karyawan_id');
-        $karyawanWithAbsensi = $semuaKaryawan->map(function ($karyawan) use ($absensiHariIni) {
-            if (isset($absensiHariIni[$karyawan->id])) {
-                $karyawan->absensiHariIni = $absensiHariIni[$karyawan->id];
-            } else {
-                $karyawan->absensiHariIni = null;
-            }
-            return $karyawan;
-        });
+        $searchQuery = $request->query('search');
+
+        // Mengambil data karyawan dan LANGSUNG menyertakan relasi absensiHariIni
+        $karyawanWithAbsensi = Karyawan::query()
+            // Cukup panggil nama relasi yang sudah Anda buat di model
+            ->with('absensiHariIni')
+            //->where('status', 'aktif')
+            // Terapkan filter pencarian jika ada
+            ->when($searchQuery, function ($query, $search) {
+                // Mencari berdasarkan nama karyawan (case-insensitive)
+                $query->whereRaw('LOWER(nama_karyawan) LIKE ?', ['%' . strtolower($search) . '%']);
+            })
+            ->orderBy('id', 'asc')
+            ->get();
+
+        // Tidak perlu lagi ada ->transform() di sini.
+        // Data sudah siap digunakan oleh view.
+
         return view('dashboard.index', [
             'karyawanWithAbsensi' => $karyawanWithAbsensi
         ]);

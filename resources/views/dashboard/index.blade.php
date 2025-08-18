@@ -93,13 +93,6 @@
                             @endif
                         </ul>
                     </div>
-
-                    {{-- Navigation arrows section unchanged --}}
-                    @if(isset($karyawanWithAbsensi) && $karyawanWithAbsensi->count() > 1)
-                    <div class="splide__arrows">
-                        {{-- ... your prev/next arrow code ... --}}
-                    </div>
-                    @endif
                 </div>
             </div>
         </div>
@@ -107,6 +100,28 @@
         {{-- Bottom Section: Employee Table with Slider --}}
         <div>
             <h3 class="text-xl font-bold text-gray-800 mb-4">Daftar Kehadiran Karyawan Hari Ini</h3>
+             <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-4 mb-6">
+                {{-- Kotak Input untuk Pencarian Nama --}}
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        name="search"
+                        class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm shadow-sm"
+                        placeholder="Cari nama karyawan..."
+                        value="{{ request('search') }}"
+                    >
+                </div>
+
+                {{-- Tombol Cari --}}
+                <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-6 rounded-lg transition-colors shadow-sm">
+                    Cari
+                </button>
+            </form>
             <div id="tabel-karyawan-slider" class="splide relative">
                 <div class="splide__track">
                     <ul class="splide__list">
@@ -191,7 +206,6 @@
 
                                                 data-nik="{{ $item->nik }}"
                                                 data-jabatan="{{ $item->bagian }}"
-                                                data-role="{{ $item->role }}"
                                                 data-status="{{ $item->status }}"
                                                 data-bergabung="{{ \Carbon\Carbon::parse($item->tanggal_bergabung)->isoFormat('D MMMM YYYY') }}"
                                                 data-kontak="{{ $item->kontak }}"
@@ -208,23 +222,13 @@
                         @empty
                         <li class="splide__slide">
                             <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
-                                <p class="text-gray-500">No attendance data to display.</p>
+                                <p class="text-gray-500 font-semibold">Tidak ada karyawan yang ditemukan.</p>
+                                <p class="text-gray-400 text-sm mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
                             </div>
                         </li>
                         @endforelse
                     </ul>
                 </div>
-
-                @if(isset($karyawanWithAbsensi) && $karyawanWithAbsensi->count() > 10)
-                <div class="splide__arrows">
-                    <button class="splide__arrow splide__arrow--prev absolute top-1/2 -translate-y-1/2 -left-4 bg-white shadow-md rounded-full p-2 focus:outline-none z-10">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                    </button>
-                    <button class="splide__arrow splide__arrow--next absolute top-1/2 -translate-y-1/2 -right-4 bg-white shadow-md rounded-full p-2 focus:outline-none z-10">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </button>
-                </div>
-                @endif
             </div>
         </div>
     </div>
@@ -257,27 +261,23 @@
                             <p id="modal-nik" class="text-gray-800 font-medium">1234567890</p>
                         </div>
                         <div>
-                            <p class="text-gray-500 font-semibold">Position</p>
+                            <p class="text-gray-500 font-semibold">Bagian</p>
                             <p id="modal-jabatan" class="text-gray-800 font-medium">Employee Position</p>
-                        </div>
-                        <div>
-                            <p class="text-gray-500 font-semibold">Role</p>
-                            <p id="modal-role" class="text-gray-800 font-medium capitalize">Role</p>
                         </div>
                         <div>
                             <p class="text-gray-500 font-semibold">Status</p>
                             <p id="modal-status" class="text-gray-800 font-medium capitalize">Status</p>
                         </div>
                         <div>
-                            <p class="text-gray-500 font-semibold">Join Date</p>
+                            <p class="text-gray-500 font-semibold">Waktu Masuk</p>
                             <p id="modal-bergabung" class="text-gray-800 font-medium">01 January 2025</p>
                         </div>
                         <div>
-                            <p class="text-gray-500 font-semibold">Contact</p>
+                            <p class="text-gray-500 font-semibold">Kontak</p>
                             <p id="modal-kontak" class="text-gray-800 font-medium">08123456789</p>
                         </div>
                         <div class="col-span-2">
-                            <p class="text-gray-500 font-semibold">Address</p>
+                            <p class="text-gray-500 font-semibold">Alamat</p>
                             <p id="modal-alamat" class="text-gray-800 font-medium">Full employee address.</p>
                         </div>
                     </div>
@@ -443,7 +443,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('modal-email').textContent = data.email;
                 document.getElementById('modal-nik').textContent = data.nik;
                 document.getElementById('modal-jabatan').textContent = data.jabatan;
-                document.getElementById('modal-role').textContent = data.role;
                 document.getElementById('modal-status').textContent = data.status;
                 document.getElementById('modal-bergabung').textContent = data.bergabung;
                 document.getElementById('modal-kontak').textContent = data.kontak;
@@ -477,9 +476,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 3. Initialize the employee table slider
     const tabelSliderEl = document.getElementById('tabel-karyawan-slider');
-    if (tabelSliderEl && tabelSliderEl.querySelectorAll('.splide__slide').length > 1) {
-        new Splide(tabelSliderEl, { type: 'slide', perPage: 1, pagination: false, arrows: true, drag: true }).mount();
-    }
+    if (tabelSliderEl && tabelSliderEl.querySelectorAll('.splide__slide').length > 0) { // <-- UBAH DI SINI
+    new Splide(tabelSliderEl, { type: 'slide', perPage: 1, pagination: false, arrows: true, drag: true }).mount();
+}
 
     // 4. Initialize modal logic
     setupModal();

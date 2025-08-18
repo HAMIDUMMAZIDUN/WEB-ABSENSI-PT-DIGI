@@ -20,10 +20,10 @@ class KaryawanController extends Controller
         $query = MasterKaryawan::query();
         if ($search) {
             $query->where(function($q) use ($search) {
-                $q->where('nama', 'like', '%' . $search . '%')
+                $q->where('nama_karyawan', 'like', '%' . $search . '%')
                   ->orWhere('nik', 'like', '%' . $search . '%')
                   ->orWhere('email', 'like', '%' . $search . '%')
-                  ->orWhere('dept', 'like', '%' . $search . '%');
+                  ->orWhere('bagian', 'like', '%' . $search . '%');
             });
         }
         $employees = $query->paginate(8);
