@@ -38,7 +38,7 @@
             {{-- Bagian Upload Foto --}}
                 <div class="flex items-center space-x-6 mb-8">
                     {{-- Placeholder untuk image preview --}}
-                    <img src="images/default_avatar.png" alt="Preview Foto" class="w-24 h-24 rounded-full object-cover bg-gray-200">
+                    <img src="{{ asset('images/default_avatar.png') }}" alt="Preview Foto" class="w-24 h-24 rounded-full object-cover bg-gray-200">
                     
                     <div>
                         <label for="photo" class="block text-sm font-medium text-gray-600 mb-1">Foto Profil</label>
