@@ -28,14 +28,7 @@
                         <div class="flex items-center text-sm"><span class="w-3 h-3 rounded-full bg-purple-500 mr-2"></span>Cuti</div>
                     </div>
 
-                            {{-- Kolom Pencarian --}}
-                            <div class="ml-auto">
-                                <label for="search" class="block text-sm font-medium text-gray-700">Cari Karyawan</label>
-                                <input type="text" name="search" id="search" value="{{ request('search') }}" class="mt-1 block w-full sm:w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Nama, No Telepon, Dept...">
-                            </div>
-                        </div>
-                    </form>
-                                        
+                       {{-- Form Filter Bulan dan Tahun --}}              
                     <form action="{{ route('rekap.absensi') }}" method="GET" class="mt-6" id="filterForm">
                         <div class="flex flex-wrap items-end gap-4">
                             
@@ -100,7 +93,7 @@
                                    <tbody class="bg-white">
                                     @forelse ($karyawan as $item)
                                         <tr class="hover:bg-gray-50">
-                                            {{-- KOLOM NAMA (SUDAH BENAR TAPI DIRAPIKAN) --}}
+                                            {{-- KOLOM NAMA KARYAWAN --}}
                                             <td class="sticky left-0 z-10 border-b border-gray-200 bg-white bg-opacity-75 px-3 py-4 text-sm font-medium text-gray-900 backdrop-blur backdrop-filter">
                                                 <div class="flex items-center">
                                                     {{-- Foto atau Inisial --}}
@@ -153,7 +146,7 @@
                                                 </span>
                                             </td>
                                             
-                                            {{-- KOLOM ABSENSI (DIRAPIKAN) --}}
+                                        {{-- KOLOM ABSENSI --}}
                                             @php
                                                 // Menggunakan akses objek '->'
                                                 $absensiKaryawan = $rekapAbsensi[$item->id] ?? [];
@@ -218,10 +211,7 @@
             });
         }
     });
-</script>
-</x-app-layout>
-
-<script>
+    
     document.addEventListener('DOMContentLoaded', function() {
         const filterForm = document.getElementById('filterForm');
         const bulanSelect = document.getElementById('bulan');
@@ -241,3 +231,5 @@
         }
     });
 </script>
+</x-app-layout>
+

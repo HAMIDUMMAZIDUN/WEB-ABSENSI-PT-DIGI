@@ -44,8 +44,8 @@
                         $deptColors = [
                             'IT Support'  => 'bg-red-500',
                             'Finance'     => 'bg-blue-500',
-                            'HRD'         => 'bg-green-500',
-                            'Marketing'   => 'bg-orange-500',
+                            'HRMD'         => 'bg-green-500',
+                            'arketing'   => 'bg-orange-500',
                             'Sales'       => 'bg-purple-500',
                             'Engineering' => 'bg-yellow-500',
                             'Product'     => 'bg-indigo-500',
