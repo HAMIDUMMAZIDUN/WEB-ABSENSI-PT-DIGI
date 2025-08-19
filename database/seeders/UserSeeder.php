@@ -13,14 +13,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Menggunakan firstOrCreate untuk menghindari duplikasi data
-        // jika seeder dijalankan lebih dari sekali.
         User::firstOrCreate(
-            ['email' => 'hamidabdulaziz36@gmail.com'], // Kunci unik untuk pengecekan
+            ['email' => 'hamidabdulaziz36@gmail.com'], 
             [
                 'name'     => 'admin',
                 'username' => 'Admin',
-                'password' => Hash::make('123'), // Password di-hash dengan aman
+                'password' => Hash::make('123'),
                 'role'     => 'admin',
             ]
         );

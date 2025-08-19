@@ -11,19 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. TABEL USERS (dengan semua modifikasi digabung)
+        // 1. TABEL USERS (dengan semua modifikasi digabung dan diurutkan)
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('foto')->nullable()->after('email');
-            $table->json('settings')->nullable()->after('email');
-            $table->string('username')->unique()->after('email');
+            $table->string('foto')->nullable();
+            $table->json('settings')->nullable();
+            $table->string('username')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->string('otp_code')->nullable()->after('password');
-            $table->timestamp('otp_expires_at')->nullable()->after('otp_code');
-            $table->string('role')->after('password');
+            $table->string('role');
+            $table->string('otp_code')->nullable();
+            $table->timestamp('otp_expires_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -109,7 +109,8 @@ return new class extends Migration
             $table->string('nama_karyawan');
             $table->string('email')->unique();
             $table->string('bagian');
-            $table->enum('role', ['admin', 'karyawan', 'manager', 'hrd']);
+            // PERBAIKAN DI SINI: Menambahkan 'backend' ke dalam enum role
+            $table->enum('role', ['admin', 'karyawan', 'manager', 'hrd', 'backend']); 
             $table->enum('status', ['aktif', 'tidak_aktif', 'cuti', 'resign']);
             $table->date('tanggal_bergabung');
             $table->text('alamat')->nullable();
@@ -139,8 +140,6 @@ return new class extends Migration
         
         Schema::create('absensi', function (Blueprint $table) {
             $table->id();
-            // Catatan: 'karyawan' tidak ada, saya asumsikan merujuk ke 'master_karyawan' atau 'employees'
-            // Menggunakan 'master_karyawan' sesuai migrasi 'keterangan_kehadirans'
             $table->foreignId('karyawan_id')->constrained('master_karyawan')->onDelete('cascade');
             $table->date('tanggal'); 
             $table->dateTime('jam_masuk')->nullable();
