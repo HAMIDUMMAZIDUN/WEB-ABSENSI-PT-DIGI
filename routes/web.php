@@ -68,7 +68,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // RUTE REKAP ABSENSI
     Route::get('/rekap-absensi', [AbsensiController::class, 'index'])->name('rekap.absensi');
-    
+    Route::get('/rekap-absensi/pdf', [AbsensiController::class, 'downloadPDF'])->name('rekap.absensi.pdf');
+
     // RUTE SCAN KEHADIRAN
     Route::get('/kehadiran-scan', [AbsensiController::class, 'showScanPage'])->name('kehadiran.scan.show');
     Route::post('/kehadiran-scan', [AbsensiController::class, 'storeScan'])->name('kehadiran.scan.store');

@@ -58,8 +58,6 @@
             <p class="text-gray-500">Mencari...</p>
         </div>
         
-        {{-- Muat tabel untuk pertama kali menggunakan @include --}}
-        {{-- Perhatikan: Saya asumsikan file ini berisi <table>...</table> --}}
         @include('karyawan.karyawan-table', ['employees' => $employees])
     </div>
     

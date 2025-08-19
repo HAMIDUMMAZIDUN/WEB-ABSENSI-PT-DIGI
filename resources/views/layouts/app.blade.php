@@ -99,13 +99,24 @@
                 <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
                     <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                 </button>
-                <div class="flex items-center space-x-3">
+                <a href="{{ route('profile.edit') }}" class="flex items-center space-x-3">
                     <div class="text-right">
                         <p class="font-semibold text-gray-900 dark:text-white">{{ Auth::user()->username }}</p>
                         <p class="text-sm text-gray-500 dark:text-gray-400">{{ Auth::user()->name }}</p>
                     </div>
-                    <img src="/images/hamidun1.jpg" alt="Foto Hamidun" class="w-12 h-12 rounded-full">
-                </div>
+                    
+                    @if(Auth::user()->foto)
+                        {{-- Jika pengguna punya foto, tampilkan dari folder public/images --}}
+                        <img src="{{ asset('images/' . Auth::user()->foto) }}" alt="Foto Profil" class="w-12 h-12 rounded-full object-cover">
+                    @else
+                        {{-- Jika tidak ada foto, tampilkan inisial nama (bagian ini sudah benar) --}}
+                        <div class="w-12 h-12 rounded-full bg-emerald-200 flex items-center justify-center">
+                            <span class="font-bold text-lg text-emerald-700">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </span>
+                        </div>
+                    @endif
+                </a>
             </div>
 
             <!--nampilin kalender-->

@@ -62,7 +62,7 @@
                                                             Tercatat Pulang pada <strong>{{ \Carbon\Carbon::parse($karyawan->absensiHariIni->jam_pulang)->format('H:i:s') }}</strong>
                                                         </p>
                                                     @else
-                                                        <p class="text-sm text-white/90">Not yet clocked out</p>
+                                                        <p class="text-sm text-white/90">Belum keluar jam kerja</p>
                                                     @endif
                                                 </div>
                                                 <div class="mt-5">
@@ -151,10 +151,12 @@
                                                 {{ ($loop->parent->index * 10) + $loop->iteration }}
                                             </td>
                                             <td class="py-4 px-6">
-                                               <div class="flex items-center space-x-3">
-                                                @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
-                                                    <img class="w-10 h-10 rounded-full object-cover" src="{{ asset('storage/' . $item->foto) }}" alt="Avatar">
+                                               <div class="flex items-center space-x-3">                                             
+                                               @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
+                                                    {{-- JIKA FOTO ADA, tampilkan gambar bulat --}}
+                                                    <img src="{{ asset($item->foto) }}" alt="Foto {{ $item->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
                                                 @else
+                                                    {{-- JIKA FOTO TIDAK ADA, tampilkan inisial nama --}}
                                                     <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
                                                         <span class="font-bold text-lg text-emerald-700">
                                                             {{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}
@@ -201,7 +203,7 @@
                                                 data-email="{{ $item->email }}"
 
                                                 {{-- NEW LOGIC FOR PHOTO & INITIAL --}}
-                                                data-foto="{{ ($item->foto && $item->foto !== 'photos/karyawan/default.png') ? asset('storage/' . $item->foto) : '' }}"
+                                                data-foto="{{ ($item->foto && $item->foto !== 'photos/karyawan/default.png') ? asset($item->foto) : '' }}"
                                                 data-initial="{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}"
 
                                                 data-nik="{{ $item->nik }}"

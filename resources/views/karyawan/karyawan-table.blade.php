@@ -21,20 +21,21 @@
                 <tr class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-gray-50' }}">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $employees->firstItem() + $index }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">
+
                         {{-- Cek jika ada foto yang valid di database --}}
-                        @if ($data->photo && $data->photo !== 'photos/karyawan/default.png')
-                            {{-- Jika ADA, tampilkan foto tersebut --}}
-                            <img src="{{ asset('storage/' . $data->photo) }}" alt="Foto {{ $data->nama_karyawan }}" class="h-10 w-10 rounded-full object-cover">
+                        @if($data->foto && $data->foto !== 'photos/karyawan/default.png')
+                        {{-- JIKA FOTO ADA, tampilkan gambar bulat --}}
+                        <img src="{{ asset($data->foto) }}" alt="Foto {{ $data->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
                         @else
-                            {{-- Jika TIDAK ADA atau fotonya adalah default, tampilkan avatar inisial --}}
-                            <div class="h-10 w-10 rounded-full bg-emerald-200 flex items-center justify-center">
+                            {{-- JIKA FOTO TIDAK ADA, tampilkan inisial nama --}}
+                            <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
                                 <span class="font-bold text-lg text-emerald-700">
-                                    {{-- Ambil huruf pertama dari nama dan jadikan kapital --}}
                                     {{ strtoupper(substr($data->nama_karyawan, 0, 1)) }}
                                 </span>
                             </div>
                         @endif
                     </td>
+                    
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->nik }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->nama_karyawan }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $data->email }}</td>

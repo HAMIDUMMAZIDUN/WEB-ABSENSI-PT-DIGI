@@ -22,18 +22,16 @@ class MasterKaryawan extends Model
      * membuat fungsi tambah/edit data.
      */
     protected $fillable = [
-    'nik',
-    'nama_karyawan',
-    'email',
-    'photo', 
-    'phone',
-    'alamat',
-    'bagian',
-    'dept_colour',
-    'role',
-    'join_date',
-    'status',
-    'status_colour'
+        'nama_karyawan',
+        'email',
+        'nik',
+        'kontak',
+        'alamat',
+        'bagian', 
+        'role',
+        'tanggal_bergabung',
+        'foto', 
+        'status',
 ];
 
     public function absensi()

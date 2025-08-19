@@ -17,8 +17,6 @@
                 </div>
 
                 <div class="p-6">
-                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Informasi Profil</h4>
-                    <p class="text-sm text-gray-500 mb-4">Perbarui informasi akun Anda.</p>
                     @include('profile.partials.update-profile-information-form')
                 </div>
 
@@ -33,7 +31,6 @@
                 <hr class="border-gray-200 mx-6">
 
                 <div class="p-6">
-                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Hapus Akun</h4>
                     <p class="text-sm text-gray-500 mb-4">Tindakan ini tidak bisa dibatalkan.</p>
                     @include('profile.partials.delete-user-form')
                 </div>

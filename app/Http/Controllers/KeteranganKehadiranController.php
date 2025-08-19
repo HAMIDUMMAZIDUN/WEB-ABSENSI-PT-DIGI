@@ -86,27 +86,27 @@ class KeteranganKehadiranController extends Controller
     }
 
     private function prosesDataKehadiran($collection)
-    {
-        $batasWaktuMasuk = Carbon::today()->setTime(8, 0, 0); // Atur batas waktu telat
+{
+    $batasWaktuMasuk = Carbon::today()->setTime(8, 0, 0); // Atur batas waktu telat
 
-        return $collection->map(function ($karyawan) use ($batasWaktuMasuk) {
-            $absensiHariIni = $karyawan->absensi->first();
+    return $collection->map(function ($karyawan) use ($batasWaktuMasuk) {
+        $absensiHariIni = $karyawan->absensi->first();
 
-            if ($absensiHariIni) {
-                $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
-                $karyawan->status_kehadiran = $jamMasuk->lte($batasWaktuMasuk) ? 'Hadir' : 'Terlambat';
-                $karyawan->waktu_masuk = $jamMasuk->format('H:i:s');
-                $karyawan->waktu_pulang = $absensiHariIni->jam_pulang ? Carbon::parse($absensiHariIni->jam_pulang)->format('H:i:s') : '-';
-                $karyawan->keterangan_text = $absensiHariIni->keterangan ?? '-';
-            } else {
-                // [DIUBAH] Ganti status 'Alpha' menjadi '-'
-                $karyawan->status_kehadiran = '-';
-                $karyawan->waktu_masuk = '-';
-                $karyawan->waktu_pulang = '-';
-                $karyawan->keterangan_text = 'Belum Absen';
-            }
-            $karyawan->tanggal = Carbon::today();
-            return $karyawan;
-        });
-    }
+        if ($absensiHariIni) {
+            $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
+            $karyawan->status_kehadiran = $jamMasuk->lte($batasWaktuMasuk) ? 'Hadir' : 'Terlambat';
+            $karyawan->waktu_masuk = $jamMasuk->format('H:i:s');
+            $karyawan->waktu_pulang = $absensiHariIni->jam_pulang ? Carbon::parse($absensiHariIni->jam_pulang)->format('H:i:s') : '-';
+            $karyawan->keterangan_text = $absensiHariIni->keterangan ?? '-';
+        } else {
+            // [PERUBAHAN DI SINI] Ganti 'Alpha' menjadi '-'
+            $karyawan->status_kehadiran = '-';
+            $karyawan->waktu_masuk = '-';
+            $karyawan->waktu_pulang = '-';
+            $karyawan->keterangan_text = 'Belum Absen';
+        }
+        $karyawan->tanggal = Carbon::today();
+        return $karyawan;
+    });
+}
 }

@@ -5,81 +5,91 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Karyawan;
 use App\Models\Absensi;
+use App\Models\KeteranganKehadiran;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Schema;
+use PDF;
 
 class AbsensiController extends Controller
 {
-    /**
-     * Menampilkan halaman rekap absensi dengan data dari database.
-     */
     public function index(Request $request)
     {
-        // 1. Mengambil nilai filter dari request, dengan nilai default bulan & tahun saat ini
+        // =================================================================
+        // LANGKAH 1: PERSIAPAN FILTER & TANGGAL
+        // =================================================================
+
         $searchQuery = $request->input('search');
         $selectedBulanName = $request->input('bulan', Carbon::now()->isoFormat('MMMM'));
         $selectedTahun = $request->input('tahun', Carbon::now()->year);
 
-        // Konversi nama bulan (String) ke angka (Integer)
-        // Menggunakan 'id_ID' untuk memastikan parsing nama bulan Bahasa Indonesia
-        try {
-            $bulanAngka = Carbon::createFromLocaleFormat('F', $selectedBulanName, 'id_ID')->month;
-        } catch (\Exception $e) {
-            // Fallback ke bulan saat ini jika nama bulan tidak valid
-            $bulanAngka = Carbon::now()->month;
-        }
+        // [MODIFIKASI] Cara yang lebih andal untuk mendapatkan angka bulan
+        $daftarBulan = [
+            'Januari' => 1, 'Februari' => 2, 'Maret' => 3, 'April' => 4, 'Mei' => 5, 'Juni' => 6,
+            'Juli' => 7, 'Agustus' => 8, 'September' => 9, 'Oktober' => 10, 'November' => 11, 'Desember' => 12
+        ];
+        $bulanAngka = $daftarBulan[$selectedBulanName] ?? Carbon::now()->month;
 
-        // 2. Mengambil data karyawan dari database dengan filter dan paginasi
-        $karyawanQuery = Karyawan::query()
-            ->when($searchQuery, function ($query, $search) {
-                return $query->where('nama_karyawan', 'like', "%{$search}%")
-                             ->orWhere('nik', 'like', "%{$search}%")
-                             ->orWhere('bagian', 'like', "%{$search}%"); // 'bagian' diasumsikan sebagai department
-            });
-
-        // Terapkan paginasi, misalnya 8 karyawan per halaman
-        $karyawan = $karyawanQuery->paginate(8);
-
-        // 3. Mengambil semua data absensi untuk bulan dan tahun yang dipilih
+        // Tentukan tanggal awal dan akhir bulan berdasarkan input
         $startDate = Carbon::create($selectedTahun, $bulanAngka, 1)->startOfMonth();
         $endDate = $startDate->copy()->endOfMonth();
 
-        $absensiBulanIni = Absensi::whereBetween('tanggal', [$startDate, $endDate])
-            ->get()
-            ->keyBy(function ($item) {
-                // Buat kunci unik: 'karyawan_id-tanggal' untuk pencarian cepat
-                return $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d');
+        // =================================================================
+        // LANGKAH 2: AMBIL DATA DARI DATABASE
+        // =================================================================
+
+        $karyawanQuery = Karyawan::query()
+            ->when($searchQuery, function ($query, $search) {
+                return $query->where('nama_karyawan', 'like', "%{$search}%")
+                            ->orWhere('nik', 'like', "%{$search}%")
+                            ->orWhere('bagian', 'like', "%{$search}%");
             });
 
-        // 4. Memproses data absensi ke dalam format yang dibutuhkan view (5x5 grid)
+        $karyawan = $karyawanQuery->paginate(8)->appends($request->query());
+        $karyawanIds = $karyawan->pluck('id');
+
+        $absensiBulanIni = Absensi::whereIn('karyawan_id', $karyawanIds)
+            ->whereBetween('tanggal', [$startDate, $endDate])
+            ->get()
+            ->keyBy(fn($item) => $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d'));
+
+        $keteranganBulanIni = collect();
+        if (Schema::hasTable('keterangan_kehadirans')) {
+            $keteranganBulanIni = KeteranganKehadiran::whereIn('karyawan_id', $karyawanIds)
+                ->whereBetween('tanggal', [$startDate, $endDate])
+                ->get()
+                ->keyBy(fn($item) => $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d'));
+        }
+
+        // =================================================================
+        // LANGKAH 3: PROSES DATA UNTUK VIEW
+        // =================================================================
+
         $rekapAbsensi = [];
-        $jamMasukStandar = Carbon::createFromTimeString('09:00:00'); // Tentukan jam masuk standar di sini
+        $jamMasukStandar = Carbon::createFromTimeString('09:00:00');
 
         foreach ($karyawan as $item) {
             $rekapAbsensi[$item->id] = [];
             $period = CarbonPeriod::create($startDate, $endDate);
 
             foreach ($period as $date) {
-                // Hanya proses hari kerja (Senin-Jumat)
                 if ($date->isWeekday()) {
                     $minggu = $date->weekOfMonth;
-                    $hari = $date->dayOfWeekIso; // 1 untuk Senin, 5 untuk Jumat
-
-                    // Cek jika ada data absensi untuk karyawan ini pada tanggal ini
+                    $hari = $date->dayOfWeekIso;
                     $key = $item->id . '-' . $date->format('Y-m-d');
-                    $absensiHariIni = $absensiBulanIni->get($key);
+                    
+                    $status = '-';
 
-                    $status = 'Alpha'; // Default status jika tidak ada data
-
-                    if ($absensiHariIni) {
-                        $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
-                        // Tentukan status berdasarkan jam masuk
-                        $status = $jamMasuk->gt($jamMasukStandar) ? 'Terlambat' : 'Hadir';
+                    if ($keteranganBulanIni->has($key)) {
+                        $status = $keteranganBulanIni->get($key)->status;
+                    } elseif ($absensiBulanIni->has($key)) {
+                        $absensiHariIni = $absensiBulanIni->get($key);
+                        if ($absensiHariIni->jam_masuk) {
+                            $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
+                            $status = $jamMasuk->gt($jamMasukStandar) ? 'Terlambat' : 'Hadir';
+                        }
                     }
-                    // CATATAN: Untuk status 'Izin', 'Sakit', 'Cuti', Anda perlu mengambil
-                    // data dari tabel lain (misal: 'keterangan_kehadiran') dan menambahkannya di sini.
 
-                    // Masukkan status ke dalam grid 5x5
                     if ($minggu <= 5 && $hari <= 5) {
                         $rekapAbsensi[$item->id][$minggu][$hari] = $status;
                     }
@@ -87,7 +97,9 @@ class AbsensiController extends Controller
             }
         }
 
-        // 5. Kirim data ke view
+        // =================================================================
+        // LANGKAH 4: KIRIM DATA KE VIEW
+        // =================================================================
         return view('rekap-absensi.index', [
             'karyawan' => $karyawan,
             'rekapAbsensi' => $rekapAbsensi,
@@ -95,10 +107,7 @@ class AbsensiController extends Controller
             'selectedTahun' => $selectedTahun,
         ]);
     }
-
-    /**
-     * Menampilkan halaman untuk scan QR Code.
-     */
+    
     public function showScanPage()
     {
         return view('kehadiran-scan.index');
@@ -168,5 +177,89 @@ class AbsensiController extends Controller
         }
 
         return back()->with('error', 'Aksi tidak dikenal.');
+    }
+
+    /**
+     * Membuat dan mengunduh file PDF rekap absensi.
+     */
+    public function downloadPDF(Request $request)
+    {
+        // Langkah 1 & 2: Sama seperti di index, tapi tanpa paginasi
+        $searchQuery = $request->input('search');
+        $selectedBulanName = $request->input('bulan', Carbon::now()->isoFormat('MMMM'));
+        $selectedTahun = $request->input('tahun', Carbon::now()->year);
+
+        try {
+            $bulanAngka = Carbon::createFromLocaleFormat('F', $selectedBulanName, 'id_ID')->month;
+        } catch (\Exception $e) {
+            $bulanAngka = Carbon::now()->month;
+        }
+
+        $karyawan = Karyawan::query()
+            ->when($searchQuery, function ($query, $search) {
+                return $query->where('nama_karyawan', 'like', "%{$search}%")
+                            ->orWhere('nik', 'like', "%{$search}%")
+                            ->orWhere('bagian', 'like', "%{$search}%");
+            })->get(); // Gunakan get() untuk mengambil semua data
+
+        // Langkah 3: Definisikan rentang tanggal
+        $startDate = Carbon::create($selectedTahun, $bulanAngka, 1)->startOfMonth();
+        $endDate = $startDate->copy()->endOfMonth();
+
+        // Langkah 4: Ambil data absensi dan keterangan
+        $absensiBulanIni = Absensi::whereBetween('tanggal', [$startDate, $endDate])
+            ->get()
+            ->keyBy(fn($item) => $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d'));
+        
+        $keteranganBulanIni = collect();
+        if (Schema::hasTable('keterangan_kehadirans')) {
+            $keteranganBulanIni = KeteranganKehadiran::whereBetween('tanggal', [$startDate, $endDate])
+                ->get()
+                ->keyBy(fn($item) => $item->karyawan_id . '-' . Carbon::parse($item->tanggal)->format('Y-m-d'));
+        }
+
+        // Langkah 5: Proses data
+        $rekapAbsensi = [];
+        $jamMasukStandar = Carbon::createFromTimeString('09:00:00');
+
+        foreach ($karyawan as $item) {
+            $rekapAbsensi[$item->id] = [];
+            $period = CarbonPeriod::create($startDate, $endDate);
+
+            foreach ($period as $date) {
+                if ($date->isWeekday()) {
+                    $minggu = $date->weekOfMonth;
+                    $hari = $date->dayOfWeekIso;
+                    $key = $item->id . '-' . $date->format('Y-m-d');
+                    
+                    $status = '-';
+
+                    if ($keteranganBulanIni->has($key)) {
+                        $status = $keteranganBulanIni->get($key)->status;
+                    } elseif ($absensiBulanIni->has($key)) {
+                        $absensiHariIni = $absensiBulanIni->get($key);
+                        $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
+                        $status = $jamMasuk->gt($jamMasukStandar) ? 'Terlambat' : 'Hadir';
+                    }
+
+                    if ($minggu <= 5 && $hari <= 5) {
+                        $rekapAbsensi[$item->id][$minggu][$hari] = $status;
+                    }
+                }
+            }
+        }
+        
+        // Langkah 6: Siapkan data untuk PDF
+        $data = [
+            'karyawan' => $karyawan,
+            'rekapAbsensi' => $rekapAbsensi,
+            'selectedBulan' => $selectedBulanName,
+            'selectedTahun' => $selectedTahun,
+            'tanggalCetak' => Carbon::now()->isoFormat('D MMMM YYYY'),
+        ];
+
+        $pdf = PDF::loadView('rekap-absensi.pdf', $data)->setPaper('a4', 'landscape');
+        
+        return $pdf->download("rekap-absensi-{$selectedBulanName}-{$selectedTahun}.pdf");
     }
 }

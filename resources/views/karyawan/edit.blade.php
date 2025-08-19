@@ -1,172 +1,105 @@
-@extends('layouts.app') 
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Edit Data Karyawan
+        </h2>
+    </x-slot>
 
-@section('content')
-    <div class="container mx-auto px-4 py-8">
-        <h1 class="text-2xl font-bold mb-6">Edit Data Karyawan: {{ $karyawan->nama }}</h1>
+    <div class="py-12">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 bg-white border-b border-gray-200">
 
-        <form action="{{ route('karyawan.update', $karyawan->id) }}" method="POST" enctype="multipart/form-data" class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
-            @csrf
-            @method('PUT') {{-- Penting untuk metode UPDATE --}}
+                    <form method="POST" action="{{ route('karyawan.update', $karyawan->id) }}" enctype="multipart/form-data">
+                        @csrf
+                        @method('PUT')
 
-            {{-- NIK --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="nik">
-                    NIK
-                </label>
-                <input type="text" name="nik" id="nik" value="{{ old('nik', $karyawan->nik) }}"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('nik') border-red-500 @enderror" required>
-                @error('nik')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
+                        <div class="flex items-center space-x-6 mb-8">
+                            <img id="photo-preview" 
+                                 src="{{ $karyawan->foto ? asset($karyawan->foto) : 'https://via.placeholder.com/96/E5E7EB/4B5563?text=Foto' }}" 
+                                 alt="Preview Foto" 
+                                 class="w-24 h-24 rounded-full object-cover bg-gray-200">
+                            <div>
+                                <label for="photo" class="block text-sm font-medium text-gray-700">Ganti Foto Profil</label>
+                                <input type="file" name="photo" id="photo" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" onchange="previewImage(event)">
+                                <p class="text-xs text-gray-500 mt-1">JPG, PNG, atau GIF. Maksimal 2MB.</p>
+                                @error('photo') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="nama_karyawan" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                                <input type="text" name="nama_karyawan" id="nama_karyawan" value="{{ old('nama_karyawan', $karyawan->nama_karyawan) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                @error('nama_karyawan') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700">Alamat Email</label>
+                                <input type="email" name="email" id="email" value="{{ old('email', $karyawan->email) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                @error('email') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="nik" class="block text-sm font-medium text-gray-700">NIK</label>
+                                <input type="text" name="nik" id="nik" value="{{ old('nik', $karyawan->nik) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                @error('nik') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="kontak" class="block text-sm font-medium text-gray-700">Nomor Handphone</label>
+                                <input type="tel" name="kontak" id="kontak" value="{{ old('kontak', $karyawan->kontak) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                @error('kontak') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                             <div>
+                                <label for="bagian" class="block text-sm font-medium text-gray-700">Bagian</label>
+                                <select name="bagian" id="bagian" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                    <option value="Engineering" {{ old('bagian', $karyawan->bagian) == 'Engineering' ? 'selected' : '' }}>Engineering</option>
+                                    <option value="Marketing" {{ old('bagian', $karyawan->bagian) == 'Marketing' ? 'selected' : '' }}>Marketing</option>
+                                    <option value="Finance" {{ old('bagian', $karyawan->bagian) == 'Finance' ? 'selected' : '' }}>Finance</option>
+                                    <option value="Product" {{ old('bagian', $karyawan->bagian) == 'Product' ? 'selected' : '' }}>Product</option>
+                                </select>
+                                @error('bagian') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
+                                <input type="text" name="role" id="role" value="{{ old('role', $karyawan->role) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
+                                @error('role') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="tanggal_bergabung" class="block text-sm font-medium text-gray-700">Tanggal Bergabung</label>
+                                <input type="text" name="tanggal_bergabung" id="tanggal_bergabung" value="{{ old('tanggal_bergabung', \Carbon\Carbon::parse($karyawan->tanggal_bergabung)->format('d/m/Y')) }}" placeholder="DD/MM/YYYY" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required>
+                                @error('tanggal_bergabung') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <label for="alamat" class="block text-sm font-medium text-gray-700">Alamat</label>
+                            <textarea name="alamat" id="alamat" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>{{ old('alamat', $karyawan->alamat) }}</textarea>
+                            @error('alamat') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="flex items-center justify-end mt-6 space-x-4">
+                            <a href="{{ route('karyawan.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
+                                Batal
+                            </a>
+                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-
-            {{-- Nama --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="nama">
-                    Nama Karyawan
-                </label>
-                <input type="text" name="nama" id="nama" value="{{ old('nama', $karyawan->nama) }}"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('nama') border-red-500 @enderror" required>
-                @error('nama')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Email --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="email">
-                    Email
-                </label>
-                <input type="email" name="email" id="email" value="{{ old('email', $karyawan->email) }}"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('email') border-red-500 @enderror" required>
-                @error('email')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Photo --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="photo">
-                    Foto
-                </label>
-                @if ($karyawan->photo)
-                    <div class="mb-2">
-                        <img src="{{ asset('storage/' . $karyawan->photo) }}" alt="Current Photo" class="h-20 w-20 object-cover rounded">
-                        <span class="text-gray-600 text-xs">Foto saat ini</span>
-                    </div>
-                @endif
-                <input type="file" name="photo" id="photo"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('photo') border-red-500 @enderror">
-                @error('photo')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Phone --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="phone">
-                    Nomor Telepon
-                </label>
-                <input type="text" name="phone" id="phone" value="{{ old('phone', $karyawan->phone) }}"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('phone') border-red-500 @enderror" required>
-                @error('phone')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Alamat --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="alamat">
-                    Alamat
-                </label>
-                <textarea name="alamat" id="alamat" rows="3"
-                          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('alamat') border-red-500 @enderror" required>{{ old('alamat', $karyawan->alamat) }}</textarea>
-                @error('alamat')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Dept (Departemen) - Contoh dengan Select dropdown --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="dept">
-                    Departemen
-                </label>
-                <select name="dept" id="dept"
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('dept') border-red-500 @enderror" required>
-                    <option value="">Pilih Departemen</option>
-                    <option value="Engineer" {{ old('dept', $karyawan->dept) == 'Engineer' ? 'selected' : '' }}>Engineer</option>
-                    <option value="Marketing" {{ old('dept', $karyawan->dept) == 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                    <option value="Finance" {{ old('dept', $karyawan->dept) == 'Finance' ? 'selected' : '' }}>Finance</option>
-                    <option value="Product" {{ old('dept', $karyawan->dept) == 'Product' ? 'selected' : '' }}>Product</option>
-                    {{-- Tambahkan departemen lain jika ada --}}
-                </select>
-                @error('dept')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Role (Peran) - Contoh dengan Select dropdown --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="role">
-                    Role
-                </label>
-                <select name="role" id="role"
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('role') border-red-500 @enderror" required>
-                    <option value="">Pilih Role</option>
-                    <option value="Staff" {{ old('role', $karyawan->role) == 'Staff' ? 'selected' : '' }}>Staff</option>
-                    <option value="Manager" {{ old('role', $karyawan->role) == 'Manager' ? 'selected' : '' }}>Manager</option>
-                    <option value="Admin" {{ old('role', $karyawan->role) == 'Admin' ? 'selected' : '' }}>Admin</option>
-                    {{-- Tambahkan role lain jika ada --}}
-                </select>
-                @error('role')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Join Date --}}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="join_date">
-                    Tanggal Bergabung
-                </label>
-                {{-- Perhatikan format tanggal: Carbon::parse()->format('d/m/Y') untuk tampilan --}}
-                <input type="text" name="join_date" id="join_date"
-                       value="{{ old('join_date', \Carbon\Carbon::parse($karyawan->join_date)->format('d/m/Y')) }}"
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('join_date') border-red-500 @enderror"
-                       placeholder="DD/MM/YYYY" required>
-                @error('join_date')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Status dan Status Colour tidak diedit langsung di form ini biasanya --}}
-            {{-- Tapi jika perlu, Anda bisa menambahkannya di sini juga --}}
-            {{-- Contoh jika Status bisa diedit --}}
-            {{--
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="status">
-                    Status
-                </label>
-                <select name="status" id="status"
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline @error('status') border-red-500 @enderror" required>
-                    <option value="aktif" {{ old('status', $karyawan->status) == 'aktif' ? 'selected' : '' }}>Aktif</option>
-                    <option value="on leave" {{ old('status', $karyawan->status) == 'on leave' ? 'selected' : '' }}>Cuti</option>
-                    <option value="terminated" {{ old('status', $karyawan->status) == 'terminated' ? 'selected' : '' }}>Terminasi</option>
-                </select>
-                @error('status')
-                    <p class="text-red-500 text-xs italic">{{ $message }}</p>
-                @enderror
-            </div>
-            --}}
-
-
-            <div class="flex items-center justify-between">
-                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                    Perbarui Karyawan
-                </button>
-                <a href="{{ route('karyawan.index') }}" class="inline-block align-baseline font-bold text-sm text-blue-500 hover:text-blue-800">
-                    Batal
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
-@endsection
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const output = document.getElementById('photo-preview');
+                output.src = reader.result;
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    </script>
+</x-app-layout>

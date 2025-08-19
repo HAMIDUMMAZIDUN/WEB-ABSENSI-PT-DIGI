@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->json('settings')->nullable()->after('email'); // Menambah kolom settings
+            $table->json('settings')->nullable()->after('email'); 
         });
     }
 

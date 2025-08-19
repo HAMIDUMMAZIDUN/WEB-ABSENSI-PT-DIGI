@@ -28,33 +28,50 @@
                         <div class="flex items-center text-sm"><span class="w-3 h-3 rounded-full bg-purple-500 mr-2"></span>Cuti</div>
                     </div>
 
-                    {{-- Filter Form --}}
-                    <form action="{{ route('rekap.absensi') }}" method="GET" class="mt-6">
-                        <div class="flex flex-wrap items-end gap-4">
-                            {{-- Filter Bulan & Tahun --}}
-                            <div>
-                                <label for="bulan" class="block text-sm font-medium text-gray-700">Bulan</label>
-                                <select name="bulan" id="bulan" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                    @foreach(['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $bulan)
-                                        <option value="{{ $bulan }}" {{ $selectedBulan == $bulan ? 'selected' : '' }}>{{ $bulan }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label for="tahun" class="block text-sm font-medium text-gray-700">Tahun</label>
-                                <select name="tahun" id="tahun" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                     @for ($i = now()->year; $i >= now()->year - 5; $i--)
-                                        <option value="{{ $i }}" {{ $selectedTahun == $i ? 'selected' : '' }}>{{ $i }}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-500 active:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">Ganti</button>
-                            
                             {{-- Kolom Pencarian --}}
                             <div class="ml-auto">
                                 <label for="search" class="block text-sm font-medium text-gray-700">Cari Karyawan</label>
                                 <input type="text" name="search" id="search" value="{{ request('search') }}" class="mt-1 block w-full sm:w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Nama, No Telepon, Dept...">
                             </div>
+                        </div>
+                    </form>
+                                        
+                    <form action="{{ route('rekap.absensi') }}" method="GET" class="mt-6" id="filterForm">
+                        <div class="flex flex-wrap items-end gap-4">
+                            
+                            {{-- Filter Bulan --}}
+                            <div>
+                                <label for="bulan" class="block text-sm font-medium text-gray-700">Bulan</label>
+                                {{-- PASTIKAN ADA id="bulan" DI SINI --}}
+                                <select name="bulan" id="bulan" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    @foreach(['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $bulan)
+                                        <option value="{{ $bulan }}" @if($selectedBulan == $bulan) selected @endif>{{ $bulan }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            
+                            {{-- Filter Tahun --}}
+                            <div>
+                                <label for="tahun" class="block text-sm font-medium text-gray-700">Tahun</label>
+                                {{-- PASTIKAN ADA id="tahun" DI SINI --}}
+                                <select name="tahun" id="tahun" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    @for ($i = now()->year; $i >= now()->year - 5; $i--)
+                                        <option value="{{ $i }}" @if($selectedTahun == $i) selected @endif>{{ $i }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                            
+                            {{-- Tombol Unduh PDF --}}
+                            <a href="{{ route('rekap.absensi.pdf', request()->query()) }}" class="inline-flex items-center px-4 py-2 bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-600">
+                                Unduh PDF
+                            </a>
+                            
+                            {{-- Kolom Pencarian --}}
+                            <div class="ml-auto">
+                                <label for="search" class="block text-sm font-medium text-gray-700">Cari Karyawan</label>
+                                <input type="text" name="search" id="search" value="{{ request('search') }}" class="mt-1 block w-full sm:w-64 rounded-md border-gray-300 shadow-sm" placeholder="Nama, NIK, Bagian...">
+                            </div>
+
                         </div>
                     </form>
                     
@@ -88,11 +105,12 @@
                                                 <div class="flex items-center">
                                                     {{-- Foto atau Inisial --}}
                                                     @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
-                                                        <img class="w-10 h-10 rounded-full object-cover" src="{{ asset('storage/' . $item->foto) }}" alt="Avatar">
+                                                    {{-- JIKA FOTO ADA, tampilkan gambar bulat --}}
+                                                    <img src="{{ asset($item->foto) }}" alt="Foto {{ $item->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
                                                     @else
+                                                        {{-- JIKA FOTO TIDAK ADA, tampilkan inisial nama --}}
                                                         <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
                                                             <span class="font-bold text-lg text-emerald-700">
-                                                                {{-- Menggunakan properti 'nama_karyawan' secara konsisten --}}
                                                                 {{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}
                                                             </span>
                                                         </div>
@@ -141,26 +159,26 @@
                                                 $absensiKaryawan = $rekapAbsensi[$item->id] ?? [];
                                             @endphp
                                             @for ($minggu = 1; $minggu <= 5; $minggu++)
-                                                @for ($hari = 1; $hari <= 5; $hari++)
-                                                    @php
-                                                        $status = $absensiKaryawan[$minggu][$hari] ?? null; // Ganti 'N/A' jadi null
-                                                        $iconClass = '';
-                                                        switch ($status) {
-                                                            case 'Hadir': $iconClass = 'fa-solid fa-circle-check text-green-500'; break;
-                                                            case 'Terlambat': $iconClass = 'fa-solid fa-clock text-yellow-500'; break;
-                                                            case 'Izin': $iconClass = 'fa-solid fa-circle-info text-blue-500'; break;
-                                                            case 'Sakit': $iconClass = 'fa-solid fa-head-side-cough text-gray-500'; break;
-                                                            case 'Cuti': $iconClass = 'fa-solid fa-calendar-alt text-purple-500'; break;
-                                                            case 'Alpha': $iconClass = 'fa-solid fa-circle-xmark text-red-500'; break;
-                                                        }
-                                                    @endphp
-                                                    <td class="whitespace-nowrap border-b border-gray-200 px-3 py-4 text-center text-lg">
-                                                        @if($iconClass)
-                                                            <i class="{{ $iconClass }}" title="{{ $status }}"></i>
-                                                        @endif
-                                                    </td>
-                                                @endfor
+                                            @for ($hari = 1; $hari <= 5; $hari++)
+                                                @php
+                                                    $status = $absensiKaryawan[$minggu][$hari] ?? null;
+                                                    $statusSingkat = '-'; // Default untuk hari kosong adalah strip (-)
+                                                    $statusClass = '';
+                                                    
+                                                    if ($status) {
+                                                        $singkatan = strtoupper(substr($status, 0, 1));
+                                                        
+                                                        // Jika statusnya Alpha, tampilkan strip. Jika bukan, tampilkan singkatannya.
+                                                        $statusSingkat = ($singkatan === 'A') ? '-' : $singkatan;
+                                                        
+                                                        $statusClass = 'status-' . $singkatan;
+                                                    }
+                                                @endphp
+                                                <td class="text-center {{ $statusClass }}">
+                                                    {{ $statusSingkat }}
+                                                </td>
                                             @endfor
+                                        @endfor
                                         </tr>
                                     @empty
                                         <tr>
@@ -184,8 +202,42 @@
             </div>
         </div>
     </div>
-    
-    {{-- Tambahkan script Font Awesome di layout utama Anda jika belum ada --}}
-    {{-- <script src="https://kit.fontawesome.com/your-kit-code.js" crossorigin="anonymous"></script> --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const bulanSelect = document.getElementById('bulan');
+        const tahunSelect = document.getElementById('tahun');
 
+        if (filterForm && bulanSelect && tahunSelect) {
+            bulanSelect.addEventListener('change', function() {
+                filterForm.submit();
+            });
+
+            tahunSelect.addEventListener('change', function() {
+                filterForm.submit();
+            });
+        }
+    });
+</script>
 </x-app-layout>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const bulanSelect = document.getElementById('bulan');
+        const tahunSelect = document.getElementById('tahun');
+
+        // Pastikan elemen-elemennya ada sebelum menambahkan event listener
+        if (bulanSelect) {
+            bulanSelect.addEventListener('change', function() {
+                filterForm.submit();
+            });
+        }
+
+        if (tahunSelect) {
+            tahunSelect.addEventListener('change', function() {
+                filterForm.submit();
+            });
+        }
+    });
+</script>

@@ -7,6 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str; // <-- 1. PASTIKAN STR FACADE DI-IMPORT
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -26,13 +28,41 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        // --- LOGIKA BARU UNTUK PROSES UPLOAD FOTO ---
+        if ($request->hasFile('foto')) {
+            // Hapus foto lama jika ada
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->foto);
+            }
+
+            // 2. Siapkan nama file baru berdasarkan nama karyawan
+            $file = $request->file('foto');
+            $namaKaryawan = $user->name; // Mengambil nama dari user
+            
+            // Mengubah nama menjadi format aman (contoh: "Ujang Sutejo" -> "ujang-sutejo")
+            $namaFileAman = Str::slug($namaKaryawan); 
+            
+            // Mengambil ekstensi asli file (contoh: .jpg, .png)
+            $ekstensi = $file->getClientOriginalExtension();
+
+            // Menggabungkan semuanya menjadi nama file unik untuk mencegah duplikat
+            $namaFileFinal = $namaFileAman . '_' . time() . '.' . $ekstensi;
+
+            // Pindahkan file langsung ke public/images
+            $file->move(public_path('images'), $namaFileFinal);
+            $user->foto = $namaFileFinal; 
+
+        }
+        // --- AKHIR LOGIKA UPLOAD FOTO ---
+
+        $user->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -47,11 +77,15 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
-
         Auth::logout();
 
-        $user->delete();
+        // Hapus juga foto profil dari storage saat akun dihapus
+        // 4. Perbaikan kecil: Menggunakan 'foto' agar konsisten
+        if ($user->foto) {
+            Storage::disk('public')->delete($user->foto);
+        }
 
+        $user->delete();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

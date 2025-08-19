@@ -76,13 +76,17 @@
                         </td>
                         <td class="py-4 px-6">
                             <div class="flex items-center space-x-3">
-                                @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
-                                <img class="w-10 h-10 rounded-full object-cover" src="{{ asset('storage/' . $item->foto) }}" alt="Foto {{ $item->nama_karyawan }}">
-                                @else
-                                <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
-                                    <span class="font-bold text-lg text-emerald-700">{{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}</span>
-                                </div>
-                                @endif
+                            @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
+                        {{-- JIKA FOTO ADA, tampilkan gambar bulat --}}
+                        <img src="{{ asset($item->foto) }}" alt="Foto {{ $item->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
+                        @else
+                            {{-- JIKA FOTO TIDAK ADA, tampilkan inisial nama --}}
+                            <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
+                                <span class="font-bold text-lg text-emerald-700">
+                                    {{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}
+                                </span>
+                            </div>
+                        @endif
                                 <div>
                                     <div class="font-semibold text-gray-900">{{ $item->nama_karyawan }}</div>
                                     <div class="text-xs text-gray-500">{{ $item->email }}</div>

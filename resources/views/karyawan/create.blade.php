@@ -29,110 +29,103 @@
         </div>
 
         <div class="bg-white p-8 rounded-lg shadow-sm">
-            <form id="employeeForm" method="POST" action="{{ route('karyawan.store') }}">
-                @csrf
+        {{-- HANYA ADA SATU FORM INI, YANG MEMBUNGKUS SEMUANYA --}}
+        <form id="employeeForm" method="POST" action="{{ route('karyawan.store') }}" enctype="multipart/form-data">
+            @csrf
 
-<div class="bg-white p-8 rounded-lg shadow-sm">
-    {{-- PERUBAHAN PENTING: Tambahkan enctype untuk upload file --}}
-    <form id="employeeForm" method="POST" action="{{ route('karyawan.store') }}" enctype="multipart/form-data">
-        @csrf
-
-        {{-- Bagian Upload Foto --}}
+            {{-- Bagian Upload Foto --}}
             <div class="flex items-center space-x-6 mb-8">
-                <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div>
-                    {{-- PERUBAHAN: Ganti tombol dengan input file --}}
-                    <label for="photo" class="block text-sm font-medium text-gray-600 mb-1">Foto Profil</label>
-                    <input type="file" name="photo" id="photo" class="block w-full text-sm text-gray-500
-                        file:mr-4 file:py-2 file:px-4
-                        file:rounded-full file:border-0
-                        file:text-sm file:font-semibold
-                        file:bg-emerald-50 file:text-emerald-700
-                        hover:file:bg-emerald-100
-                    "/>
-                    <p class="text-xs text-gray-500 mt-2">JPG atau PNG, maks 2MB.</p>
-                    @error('photo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            {{-- Bagian Upload Foto --}}
+                <div class="flex items-center space-x-6 mb-8">
+                    {{-- Placeholder untuk image preview --}}
+                    <img src="images/default_avatar.png" alt="Preview Foto" class="w-24 h-24 rounded-full object-cover bg-gray-200">
+                    
+                    <div>
+                        <label for="photo" class="block text-sm font-medium text-gray-600 mb-1">Foto Profil</label>
+                        <input type="file" name="photo" id="photo" class="block w-full text-sm text-gray-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-full file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-emerald-50 file:text-emerald-700
+                            hover:file:bg-emerald-100
+                        " onchange="previewImage(event)">
+                        <p class="text-xs text-gray-500 mt-2">JPG atau PNG. Maksimal 2MB.</p>
+                        @error('photo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 
-                {{-- Informasi Pribadi --}}
-                <fieldset class="mb-8">
-                    <legend class="text-xl font-semibold text-gray-700 mb-6">Informasi Pribadi</legend>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                        <div>
-                            <label for="nama" class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap</label>
-                            <input type="text" id="nama" name="nama" value="{{ old('nama') }}" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                            @error('nama') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="email" class="block text-sm font-medium text-gray-600 mb-1">Alamat Email</label>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                            @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="nik" class="block text-sm font-medium text-gray-600 mb-1">NIK</label>
-                            <input type="text" id="nik" name="nik" value="{{ old('nik') }}" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                            @error('nik') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="phone" class="block text-sm font-medium text-gray-600 mb-1">Nomor Handphone</label>
-                            <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                            @error('phone') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </fieldset>
-                
-                {{-- Informasi Pekerjaan --}}
-                <fieldset class="mb-8">
-                    <legend class="text-xl font-semibold text-gray-700 mb-6">Informasi Pekerjaan</legend>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                        <div>
-                            <label for="dept" class="block text-sm font-medium text-gray-600 mb-1">Bagian</label>
-                            <select id="dept" name="dept" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                                <option disabled selected>Pilih Departemen</option>
-                                <option value="Engineer" {{ old('dept') == 'Engineer' ? 'selected' : '' }}>Engineer</option>
-                                <option value="Marketing" {{ old('dept') == 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                                <option value="Finance" {{ old('dept') == 'Finance' ? 'selected' : '' }}>Finance</option>
-                                <option value="Product" {{ old('dept') == 'Product' ? 'selected' : '' }}>Product</option>
-                            </select>
-                            @error('dept') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="role" class="block text-sm font-medium text-gray-600 mb-1">Role</label>
-                            <input type="text" id="role" name="role" value="{{ old('role') }}" placeholder="Contoh: Sr. Backend Dev" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                            @error('role') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="join_date" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Bergabung</label>
-                            <div class="relative">
-                                <input type="text" id="join_date" name="join_date" value="{{ old('join_date') }}" placeholder="DD/MM/YYYY" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 pl-10 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                                      <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                    </svg>
-                                </div>
-                            </div>
-                            @error('join_date') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </fieldset>
-
-                {{-- Alamat --}}
-                <fieldset>
-                    <legend class="text-xl font-semibold text-gray-700 mb-6">Alamat Lengkap</legend>
+            {{-- Informasi Pribadi --}}
+            <fieldset class="mb-8">
+                <legend class="text-xl font-semibold text-gray-700 mb-6">Informasi Pribadi</legend>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                     <div>
-                        <label for="alamat" class="block text-sm font-medium text-gray-600 mb-1">Alamat</label>
-                        <textarea id="alamat" name="alamat" rows="4" class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500">{{ old('alamat') }}</textarea>
-                        @error('alamat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        <label for="nama_karyawan" class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap</label>
+                        <input type="text" id="nama_karyawan" name="nama_karyawan" value="{{ old('nama_karyawan') }}" class="w-full ...">
+                        @error('nama_karyawan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
-                </fieldset>
-            </form>
-        </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-600 mb-1">Alamat Email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="w-full ...">
+                        @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="nik" class="block text-sm font-medium text-gray-600 mb-1">NIK</label>
+                        <input type="text" id="nik" name="nik" value="{{ old('nik') }}" class="w-full ...">
+                        @error('nik') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        {{-- PERUBAHAN: name="phone" menjadi name="kontak" --}}
+                        <label for="kontak" class="block text-sm font-medium text-gray-600 mb-1">Nomor Handphone</label>
+                        <input type="tel" id="kontak" name="kontak" value="{{ old('kontak') }}" class="w-full ...">
+                        @error('kontak') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
+            
+            {{-- Informasi Pekerjaan --}}
+            <fieldset class="mb-8">
+                <legend class="text-xl font-semibold text-gray-700 mb-6">Informasi Pekerjaan</legend>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div>
+                        {{-- PERUBAHAN: name="dept" menjadi name="bagian" --}}
+                        <label for="bagian" class="block text-sm font-medium text-gray-600 mb-1">Bagian</label>
+                        <select id="bagian" name="bagian" class="w-full ...">
+                            <option disabled selected>Pilih Bagian</option>
+                            <option value="Engineering" {{ old('bagian') == 'Engineering' ? 'selected' : '' }}>Engineering</option>
+                            <option value="Marketing" {{ old('bagian') == 'Marketing' ? 'selected' : '' }}>Marketing</option>
+                            <option value="Finance" {{ old('bagian') == 'Finance' ? 'selected' : '' }}>Finance</option>
+                            <option value="Product" {{ old('bagian') == 'Product' ? 'selected' : '' }}>Product</option>
+                            {{-- Tambahkan bagian lain jika perlu --}}
+                        </select>
+                        @error('bagian') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-gray-600 mb-1">Role</label>
+                        <input type="text" id="role" name="role" value="{{ old('role') }}" placeholder="Contoh: Sr. Backend Dev" class="w-full ...">
+                        @error('role') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        {{-- PERUBAHAN: name="join_date" menjadi name="tanggal_bergabung" --}}
+                        <label for="tanggal_bergabung" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Bergabung</label>
+                        <input type="text" id="tanggal_bergabung" name="tanggal_bergabung" value="{{ old('tanggal_bergabung') }}" placeholder="DD/MM/YYYY" class="w-full ...">
+                        @error('tanggal_bergabung') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </fieldset>
+
+            {{-- Alamat --}}
+            <fieldset>
+                <legend class="text-xl font-semibold text-gray-700 mb-6">Alamat Lengkap</legend>
+                <div>
+                    <label for="alamat" class="block text-sm font-medium text-gray-600 mb-1">Alamat</label>
+                    <textarea id="alamat" name="alamat" rows="4" class="w-full ...">{{ old('alamat') }}</textarea>
+                    @error('alamat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+            </fieldset>
+        </form> 
     </div>
+</div>
 
 </body>
 </html>
