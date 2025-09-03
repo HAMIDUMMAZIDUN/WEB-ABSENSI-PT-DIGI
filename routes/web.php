@@ -38,10 +38,9 @@ Route::middleware('guest')->name('password.')->group(function () {
     
     // Menampilkan form reset password (diakses dari link di email)
     // {token} adalah token unik yang ada di URL
-    Route::get('/auth.reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::get('/auth.reset-password/{token}', [PasswordResetLinkController::class, 'showResetForm'])->name('password.reset');
     // Memproses dan menyimpan password baru
-    Route::post('/auth.reset-password', [PasswordResetController::class, 'reset'])->name('update');
-    
+    Route::put('/auth.reset-password', [PasswordResetLinkControllerController::class, 'reset'])->name('update');
     Route::get('/auth.forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->middleware('guest')
                 ->name('password.request');

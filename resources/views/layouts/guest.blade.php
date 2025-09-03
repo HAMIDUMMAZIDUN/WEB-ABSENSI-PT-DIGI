@@ -29,7 +29,6 @@
             
             {{-- Konten (form login Anda) akan ditampilkan di sini --}}
             <div class="relative z-10 w-full sm:max-w-md">
-                {{-- $slot ini adalah tempat kode dari login.blade.php dimasukkan --}}
                 {{ $slot }}
             </div>
         </div>

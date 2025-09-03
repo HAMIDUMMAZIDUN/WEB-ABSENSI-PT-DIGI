@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
+    <div class="mb-4 text-sm text-white">
         {{ __('Lupa password? Beri tahu kami alamat email Anda dan kami akan mengirimkan link untuk mengatur ulang password.') }}
     </div>
 

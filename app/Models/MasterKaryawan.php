@@ -11,29 +11,38 @@ class MasterKaryawan extends Model
 
     /**
      * Menentukan nama tabel yang terhubung dengan model ini.
-     * Diperlukan karena nama tabel 'master_karyawan' tidak mengikuti
-     * konvensi standar Laravel (yang seharusnya 'master_karyawans').
      */
     protected $table = 'master_karyawan';
 
     /**
      * Kolom-kolom yang diizinkan untuk diisi secara massal (mass assignable).
-     * Ini penting untuk keamanan dan akan digunakan nanti saat
-     * membuat fungsi tambah/edit data.
      */
     protected $fillable = [
+        'id', 
         'nama_karyawan',
         'email',
         'nik',
         'kontak',
         'alamat',
-        'bagian', 
+        'bagian',
         'role',
         'tanggal_bergabung',
-        'foto', 
+        'foto',
         'status',
-];
+    ];
 
+    /**
+     * Mendefinisikan relasi one-to-one ke model User.
+     * Setiap record karyawan dimiliki oleh satu user.
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Mendefinisikan relasi one-to-many ke model Absensi.
+     */
     public function absensi()
     {
         return $this->hasMany(\App\Models\Absensi::class, 'karyawan_id');
