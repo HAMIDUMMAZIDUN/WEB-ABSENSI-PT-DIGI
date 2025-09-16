@@ -6,6 +6,9 @@
 
     <title>Informasi Kelompok Magang</title>
 
+    <!-- Favicon dengan logo inisial MK -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563EB'/><text x='50%' y='65%' font-size='60' fill='%23FFFFFF' text-anchor='middle' font-family='sans-serif' font-weight='bold'>MK</text></svg>">
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
@@ -40,7 +43,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <!-- Anggota 1 -->
                     <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg text-center shadow-md transition-transform transform hover:scale-105">
-                        <img src="{{ asset('images/hamidun1.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Foto Hamid Abdul Aziz" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
+                        <img src="{{ asset('images/hamid.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Foto Hamid Abdul Aziz" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
                         <h3 class="text-xl font-bold">HAMID ABDUL AZIZ</h3>
                         <p class="text-gray-600 dark:text-gray-400">Project Manager + Backend Developer
                         </p>
@@ -48,14 +51,14 @@
 
                     <!-- Anggota 2 -->
                     <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg text-center shadow-md transition-transform transform hover:scale-105">
-                        <img src="{{ asset('images/hamidun1.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Foto Mutiara Fatiha" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
+                        <img src="{{ asset('images/mutiara.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Mutiara" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
                         <h3 class="text-xl font-bold">MUTIARA FATIHA</h3>
                         <p class="text-gray-600 dark:text-gray-400">Frontend Developer</p>
                     </div>
 
                     <!-- Anggota 3 -->
                     <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg text-center shadow-md transition-transform transform hover:scale-105">
-                        <img src="{{ asset('images/hamidun1.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Foto M.Zaky Afrilliansyah" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
+                        <img src="{{ asset('images/zakyle.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Zaky" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
                         <h3 class="text-xl font-bold">M.ZAKY AFRILLIANSYAH</h3>
                         <p class="text-gray-600 dark:text-gray-400">Frontend Developer</p>
                     </div>
@@ -77,7 +80,7 @@
                     </a>
                       <a href="{{ route('login') }}" class="inline-block bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
                         Login untuk Absensi &rarr;
-                     </a>
+                      </a>
                     </div>
                 </div>
             </section>

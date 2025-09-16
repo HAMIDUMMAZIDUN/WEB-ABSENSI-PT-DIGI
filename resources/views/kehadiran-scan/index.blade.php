@@ -50,7 +50,7 @@
                             <div class="ml-3 text-sm font-medium">
                                 {{ session('error') }}
                             </div>
-                             <button type="button" class="ml-auto -mx-1.5 -my-1.5 bg-red-100 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-200 inline-flex items-center justify-center h-8 w-8" onclick="document.getElementById('alert-error').style.display='none'" aria-label="Close">
+                            <button type="button" class="ml-auto -mx-1.5 -my-1.5 bg-red-100 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-200 inline-flex items-center justify-center h-8 w-8" onclick="document.getElementById('alert-error').style.display='none'" aria-label="Close">
                                 <span class="sr-only">Close</span>
                                 <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
@@ -64,10 +64,10 @@
                     <div class="mb-6">
                         <label for="karyawan_id" class="sr-only">ID Karyawan</label>
                         <input type="text" id="karyawan_id" name="karyawan_id" 
-                               class="bg-gray-100 border-2 border-gray-300 text-gray-900 text-lg text-center rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block w-full p-4" 
-                               placeholder="SCAN ATAU KETIK ID KARYAWAN" 
-                               required 
-                               autofocus>
+                            class="bg-gray-100 border-2 border-gray-300 text-gray-900 text-lg text-center rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block w-full p-4" 
+                            placeholder="SCAN ATAU KETIK ID KARYAWAN" 
+                            required 
+                            autofocus>
                     </div>
 
                     {{-- TOMBOL AKSI (MASUK & PULANG) --}}
@@ -82,7 +82,7 @@
                         {{-- Tombol Pulang --}}
                         <button type="submit" name="action" value="pulang" 
                                 class="w-full flex items-center justify-center text-white bg-orange-500 hover:bg-orange-600 focus:ring-4 focus:outline-none focus:ring-orange-300 font-bold rounded-lg text-lg px-5 py-4 transition-colors duration-200">
-                             <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                             ABSEN PULANG
                         </button>
                     </div>
