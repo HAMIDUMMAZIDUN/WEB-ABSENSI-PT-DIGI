@@ -24,19 +24,21 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
-    {
-        $this->configureRateLimiting();
+    
+public function boot(): void
+{
+    $this->routes(function () {
+        // Perintah ini akan memuat file routes/api.php
+        // dan secara otomatis memberikan awalan (prefix) '/api'
+        Route::middleware('api')
+            ->prefix('api')
+            ->group(base_path('routes/api.php'));
 
-        $this->routes(function () {
-            Route::middleware('api')
-                ->prefix('api')
-                ->group(base_path('routes/api.php'));
-
-            Route::middleware('web')
-                ->group(base_path('routes/web.php'));
-        });
-    }
+        // Perintah ini memuat file routes/web.php
+        Route::middleware('web')
+            ->group(base_path('routes/web.php'));
+    });
+}
 
     /**
      * Mengkonfigurasi rate limiter untuk aplikasi.

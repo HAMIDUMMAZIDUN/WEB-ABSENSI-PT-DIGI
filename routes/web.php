@@ -10,7 +10,9 @@ use App\Http\Controllers\{
     SettingsController,
     WelcomeController
 };
+use App\Http\Controllers\Api\RfidController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Auth\{OtpPasswordController,PasswordController,PasswordResetLinkController};
 
 /*
@@ -40,7 +42,7 @@ Route::middleware('guest')->name('password.')->group(function () {
     // {token} adalah token unik yang ada di URL
     Route::get('/auth.reset-password/{token}', [PasswordResetLinkController::class, 'showResetForm'])->name('password.reset');
     // Memproses dan menyimpan password baru
-    Route::put('/auth.reset-password', [PasswordResetLinkControllerController::class, 'reset'])->name('update');
+    Route::put('/auth.reset-password', [PasswordResetLinkController::class, 'reset'])->name('update');
     Route::get('/auth.forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->middleware('guest')
                 ->name('password.request');
@@ -69,13 +71,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/rekap-absensi', [AbsensiController::class, 'index'])->name('rekap.absensi');
     Route::get('/rekap-absensi/pdf', [AbsensiController::class, 'downloadPDF'])->name('rekap.absensi.pdf');
 
-    // RUTE SCAN KEHADIRAN
+    // RUTE UNTUK MENAMPILKAN HALAMAN SCAN (PERLU LOGIN)
     Route::get('/kehadiran-scan', [AbsensiController::class, 'showScanPage'])->name('kehadiran.scan.show');
-    Route::post('/kehadiran-scan', [AbsensiController::class, 'storeScan'])->name('kehadiran.scan.store');
 
     Route::get('/keterangan-kehadiran', [KeteranganKehadiranController::class, 'index'])->name('keterangan.kehadiran');
     Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, 'downloadPDF'])->name('keterangan.kehadiran.pdf');
-
     //Rute untuk Setting
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings.index');
 
@@ -85,5 +85,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-// Memuat rute otentikasi bawaan Laravel (login, register, dll.)
 require __DIR__.'/auth.php';
