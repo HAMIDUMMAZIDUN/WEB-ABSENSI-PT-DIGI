@@ -9,15 +9,13 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    
-public function up(): void
+    public function up(): void
 {
     Schema::table('absensis', function (Blueprint $table) {
-        $table->time('jam_istirahat_mulai')->nullable()->after('jam_masuk');
-        $table->time('jam_istirahat_selesai')->nullable()->after('jam_istirahat_mulai');
+        // TAMBAHKAN BARIS INI
+        $table->time('jam_pulang')->nullable()->after('jam_istirahat_selesai');
     });
 }
-
 
     /**
      * Reverse the migrations.

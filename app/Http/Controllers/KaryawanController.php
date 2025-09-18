@@ -5,29 +5,22 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MasterKaryawan;
 use App\Models\User;
-// [DITAMBAHKAN] Import model Absensi
 use App\Models\Absensi;
+use App\Models\SystemState;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-// [DITAMBAHKAN] Import Validator dan Cache untuk API
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class KaryawanController extends Controller
 {
-    /**
-     * Menampilkan daftar karyawan dengan fitur pencarian dan paginasi AJAX.
-     */
     public function index(Request $request)
     {
-        
         $search = $request->input('search');
         $query = MasterKaryawan::with('user');
-
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_karyawan', 'like', '%' . $search . '%')
@@ -48,34 +41,13 @@ class KaryawanController extends Controller
         ]);
     }
 
-    /**
-     * Menampilkan halaman dashboard.
-     */
-    public function dashboard()
-    {
-
-        $karyawanWithAbsensi = MasterKaryawan::with('absensiHariIni')->get();
-
-        // Mengirim data ke view 'dashboard'
-        return view('dashboard.index', [
-            'karyawanWithAbsensi' => $karyawanWithAbsensi,
-        ]);
-    }
-
-    /**
-     * Menampilkan form untuk membuat karyawan baru.
-     */
     public function create()
     {
         return view('karyawan.create');
     }
 
-    /**
-     * Menyimpan data karyawan baru ke database.
-     */
     public function store(Request $request)
     {
-        // [BARU] Menambahkan validasi untuk nomor_kartu
         $validatedData = $request->validate([
             'nama_karyawan' => 'required|string|max:255',
             'email' => 'required|email|unique:master_karyawan,email|unique:users,email',
@@ -88,19 +60,15 @@ class KaryawanController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'nomor_kartu' => 'required|string|max:50|unique:master_karyawan,nomor_kartu',
         ]);
-
-        DB::beginTransaction(); // Mulai transaction
-
+        DB::beginTransaction();
         try {
             $user = User::create([
                 'name' => $validatedData['nama_karyawan'],
                 'email' => $validatedData['email'],
                 'password' => Hash::make($validatedData['nik']),
             ]);
-
             $dataToStore = $validatedData;
             $dataToStore['id'] = $user->id;
-            
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
                 $namaKaryawan = $validatedData['nama_karyawan'];
@@ -110,7 +78,6 @@ class KaryawanController extends Controller
                 $file->move(public_path('photos/karyawan'), $fileName);
                 $dataToStore['foto'] = 'photos/karyawan/' . $fileName;
             }
-
             switch ($validatedData['bagian']) {
                 case 'Engineering': $dataToStore['dept_colour'] = '#EF4444'; break;
                 case 'Marketing': $dataToStore['dept_colour'] = '#22C55E'; break;
@@ -120,36 +87,23 @@ class KaryawanController extends Controller
             }
             $dataToStore['status'] = 'aktif';
             $dataToStore['tanggal_bergabung'] = Carbon::createFromFormat('d/m/Y', $validatedData['tanggal_bergabung'])->format('Y-m-d');
-
-            // Data nomor_kartu sudah ada di dalam $dataToStore dari validasi
             MasterKaryawan::create($dataToStore);
-
             DB::commit();
-
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil ditambahkan!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal menambahkan data karyawan: ' . $e->getMessage())->withInput();
         }
     }
 
-    /**
-     * Menampilkan form untuk mengedit data karyawan.
-     */
     public function edit(MasterKaryawan $karyawan)
     {
         return view('karyawan.edit', compact('karyawan'));
     }
 
-    /**
-     * Memperbarui data karyawan di database.
-     */
     public function update(Request $request, MasterKaryawan $karyawan)
     {
-        // [PENTING] Tambahkan juga validasi nomor_kartu di sini jika Anda membuat halaman edit
         $userId = $karyawan->id;
-        
         $validatedData = $request->validate([
             'nama_karyawan' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', Rule::unique('master_karyawan')->ignore($karyawan->id), Rule::unique('users')->ignore($userId)],
@@ -161,9 +115,7 @@ class KaryawanController extends Controller
             'tanggal_bergabung' => 'required|date_format:d/m/Y',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
-        
         DB::beginTransaction();
-
         try {
             if($karyawan->user) {
                 $karyawan->user->update([
@@ -171,9 +123,7 @@ class KaryawanController extends Controller
                     'email' => $validatedData['email'],
                 ]);
             }
-
             $dataToUpdate = $validatedData;
-
             if ($request->hasFile('photo')) {
                 if ($karyawan->foto && $karyawan->foto !== 'photos/karyawan/default.png' && file_exists(public_path($karyawan->foto))) {
                     unlink(public_path($karyawan->foto));
@@ -187,7 +137,6 @@ class KaryawanController extends Controller
                 $dataToUpdate['foto'] = 'photos/karyawan/' . $fileName;
             }
             unset($dataToUpdate['photo']);
-
             switch ($validatedData['bagian']) {
                 case 'Engineering': $dataToUpdate['dept_colour'] = '#EF4444'; break;
                 case 'Marketing': $dataToUpdate['dept_colour'] = '#22C55E'; break;
@@ -195,12 +144,9 @@ class KaryawanController extends Controller
                 case 'Product': $dataToUpdate['dept_colour'] = '#6366F1'; break;
                 default: $dataToUpdate['dept_colour'] = '#6B7280';
             }
-
             $dataToUpdate['tanggal_bergabung'] = Carbon::createFromFormat('d/m/Y', $validatedData['tanggal_bergabung'])->format('Y-m-d');
             $karyawan->update($dataToUpdate);
-            
             DB::commit();
-
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil diperbarui.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -208,9 +154,6 @@ class KaryawanController extends Controller
         }
     }
 
-    /**
-     * Menghapus data karyawan dari database.
-     */
     public function destroy(MasterKaryawan $karyawan)
     {
         DB::beginTransaction();
@@ -218,13 +161,10 @@ class KaryawanController extends Controller
             if ($karyawan->foto && $karyawan->foto !== 'photos/karyawan/default.png' && file_exists(public_path($karyawan->foto))) {
                 unlink(public_path($karyawan->foto));
             }
-            
             if ($karyawan->user) {
                 $karyawan->user->delete();
             }
-
             $karyawan->delete();
-            
             DB::commit();
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil dihapus!');
         } catch (\Exception $e) {
@@ -233,44 +173,46 @@ class KaryawanController extends Controller
         }
     }
 
-    // --- METHOD UNTUK HALAMAN SCAN & API ---
-
-    /**
-     * Menampilkan halaman untuk scan kehadiran (untuk browser).
-     */
+    public function dashboard(Request $request)
+    {
+        $searchQuery = $request->query('search');
+        $karyawanWithAbsensi = MasterKaryawan::query()
+            ->with('absensiHariIni')
+            ->when($searchQuery, function ($query, $search) {
+                $query->whereRaw('LOWER(nama_karyawan) LIKE ?', ['%' . strtolower($search) . '%']);
+            })
+            ->orderBy('nama_karyawan', 'asc')
+            ->get();
+        return view('dashboard.index', compact('karyawanWithAbsensi'));
+    }
+    
     public function showScanPage()
     {
         return view('kehadiran.scan');
     }
 
-    /**
-     * Method ini khusus untuk menerima data dari ESP32/Arduino.
-     */
     public function storeScan(Request $request)
     {
-        // 1. Validasi input dari API
-        $validator = Validator::make($request->all(), [
-            'karyawan_id' => 'required|string',
-            'action' => 'required|in:masuk,istirahat,kembali,pulang',
-        ]);
-
+        $validator = Validator::make($request->all(), ['karyawan_id' => 'required|string']);
         if ($validator->fails()) {
             return response()->json(['error' => $validator->errors()->first()], 422);
         }
 
         $idTag = $request->input('karyawan_id');
-        $action = $request->input('action');
         $today = Carbon::today();
         
-        // Fungsi helper untuk menyimpan error ke cache
-        $cacheError = function ($message) use ($idTag, $action) {
+        $modes = [1 => 'masuk', 2 => 'istirahat', 3 => 'kembali', 4 => 'pulang'];
+        $currentModeValue = SystemState::where('key', 'current_attendance_mode')->value('value');
+        
+        if (!isset($modes[(int)$currentModeValue])) {
+             return response()->json(['error' => 'Mode sistem tidak valid atau belum diset.'], 500);
+        }
+        $currentModeString = $modes[(int)$currentModeValue];
+
+        $cacheNotification = function ($status, $message, $karyawanName, $action) {
             Cache::put('latest_scan_notification', [
-                'status' => 'error',
-                'data' => [
-                    'nama' => $idTag, // Tampilkan ID Kartu saat error
-                    'action' => $action, // Aksi yang sedang dicoba
-                    'message' => $message
-                ]
+                'status' => $status,
+                'data' => ['nama' => $karyawanName, 'action' => strtoupper($action), 'message' => $message]
             ], now()->addSeconds(10));
         };
 
@@ -278,105 +220,98 @@ class KaryawanController extends Controller
 
         if (!$karyawan) {
             $errorMessage = "ID Kartu '{$idTag}' tidak ditemukan.";
-            $cacheError($errorMessage);
+            $cacheNotification('error', $errorMessage, $idTag, $currentModeString);
             return response()->json(['error' => $errorMessage], 404);
         }
 
-        $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)
-            ->whereDate('tanggal', $today)
-            ->first();
-        
-        if ($action === 'masuk') {
+        $absensiHariIni = Absensi::where('karyawan_id', $karyawan->id)->whereDate('tanggal', $today)->first();
+
+        if ($currentModeString === 'masuk') {
             if ($absensiHariIni) {
                 $errorMessage = "{$karyawan->nama_karyawan} sudah absen masuk hari ini.";
-                $cacheError($errorMessage);
+                $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 409);
             }
             Absensi::create(['karyawan_id' => $karyawan->id, 'tanggal' => $today, 'jam_masuk' => Carbon::now()]);
-            return response()->json(['success' => "Absen Masuk: Selamat datang, {$karyawan->nama_karyawan}!"], 200);
+            $successMessage = "Absen Masuk: Selamat datang, {$karyawan->nama_karyawan}!";
+            $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
+            return response()->json(['success' => $successMessage], 200);
         }
 
         if (!$absensiHariIni) {
             $errorMessage = "{$karyawan->nama_karyawan} belum melakukan absen masuk hari ini.";
-            $cacheError($errorMessage);
+            $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['error' => $errorMessage], 412);
         }
-
-        if ($action === 'istirahat') {
+        
+        if ($currentModeString === 'istirahat') {
             if ($absensiHariIni->jam_istirahat) {
                 $errorMessage = "{$karyawan->nama_karyawan} sudah melakukan istirahat hari ini.";
-                $cacheError($errorMessage);
+                $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_istirahat' => Carbon::now()]);
-            return response()->json(['success' => "Istirahat: Selamat istirahat, {$karyawan->nama_karyawan}!"], 200);
+            $successMessage = "Istirahat: Selamat istirahat, {$karyawan->nama_karyawan}!";
+            $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
+            return response()->json(['success' => $successMessage], 200);
         }
-        
-        if ($action === 'kembali') {
-            if (!$absensiHariIni->jam_istirahat) {
+
+        if ($currentModeString === 'kembali') {
+             if (!$absensiHariIni->jam_istirahat) {
                 $errorMessage = "{$karyawan->nama_karyawan} belum mulai istirahat.";
-                $cacheError($errorMessage);
+                $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 412);
             }
             if ($absensiHariIni->jam_kembali) {
                 $errorMessage = "{$karyawan->nama_karyawan} sudah kembali dari istirahat.";
-                $cacheError($errorMessage);
+                $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_kembali' => Carbon::now()]);
-            return response()->json(['success' => "Kembali: Selamat bekerja kembali, {$karyawan->nama_karyawan}!"], 200);
+            $successMessage = "Kembali: Selamat bekerja kembali, {$karyawan->nama_karyawan}!";
+            $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
+            return response()->json(['success' => $successMessage], 200);
         }
 
-        if ($action === 'pulang') {
+        if ($currentModeString === 'pulang') {
             if ($absensiHariIni->jam_pulang) {
                 $errorMessage = "{$karyawan->nama_karyawan} sudah absen pulang hari ini.";
-                $cacheError($errorMessage);
+                $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_pulang' => Carbon::now()]);
-            return response()->json(['success' => "Absen Pulang: Terima kasih, {$karyawan->nama_karyawan}!"], 200);
+            $successMessage = "Absen Pulang: Terima kasih, {$karyawan->nama_karyawan}!";
+            $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
+            return response()->json(['success' => $successMessage], 200);
         }
 
         return response()->json(['error' => 'Aksi tidak dikenal.'], 400);
     }
 
-    /**
-     * [DIPERBARUI] Mengambil data scan terakhir (sukses atau error) untuk ditampilkan di halaman.
-     */
-    public function getLatestScan()
+    public function updateMode(Request $request)
     {
-        // Prioritas utama: Cek cache untuk notifikasi (bisa sukses atau error)
-        if (Cache::has('latest_scan_notification')) {
-            $notification = Cache::pull('latest_scan_notification'); // Ambil dan langsung hapus
-            return response()->json($notification);
+        $validator = Validator::make($request->all(), [
+            'mode_value' => 'required|integer|between:1,4',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()->first()], 422);
         }
+        $newModeValue = $request->input('mode_value');
+        SystemState::updateOrCreate(
+            ['key' => 'current_attendance_mode'],
+            ['value' => $newModeValue]
+        );
+        return response()->json(['success' => "Mode value updated to {$newModeValue}"], 200);
+    }
 
-        // Fallback: Jika tidak ada notifikasi error, cari data sukses terakhir
-        $latestScan = Absensi::with('karyawan')
-                            ->orderBy('updated_at', 'desc')
-                            ->first();
-
-        if ($latestScan && $latestScan->karyawan && $latestScan->updated_at->diffInSeconds(now()) < 10) {
-            
-            $lastAction = 'MASUK';
-            if ($latestScan->jam_pulang) $lastAction = 'PULANG';
-            elseif ($latestScan->jam_kembali) $lastAction = 'KEMBALI';
-            elseif ($latestScan->jam_istirahat) $lastAction = 'ISTIRAHAT';
-
-            $message = "Absen {$lastAction} berhasil: {$latestScan->karyawan->nama_karyawan}";
-
-            return response()->json([
-                'status' => 'success',
-                'data' => [
-                    'nama' => $latestScan->karyawan->nama_karyawan,
-                    'action' => $lastAction,
-                    'message' => $message
-                ]
-            ]);
-        }
-
-        // Jika tidak ada scan terbaru, kembalikan null
-        return response()->json(null);
+    public function getLatestState()
+    {
+        $notification = Cache::pull('latest_scan_notification');
+        $currentModeValue = SystemState::where('key', 'current_attendance_mode')->value('value');
+        return response()->json([
+            'mode' => $currentModeValue ? (int)$currentModeValue : 1,
+            'scan' => $notification
+        ]);
     }
 }
 

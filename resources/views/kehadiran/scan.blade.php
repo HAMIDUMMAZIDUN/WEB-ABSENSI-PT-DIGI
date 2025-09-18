@@ -19,13 +19,10 @@
                     <p id="status-text" class="text-3xl font-bold text-emerald-600">MASUK</p>
                 </div>
 
-                <!-- [BARU] Container untuk menampilkan notifikasi dinamis -->
                 <div id="dynamic-alert-container" class="h-16"></div>
 
                 <form id="scan-form" action="#" method="POST" onsubmit="return false;">
                     @csrf
-                    {{-- Pesan session tidak lagi digunakan untuk notifikasi real-time --}}
-                    
                     <div class="mb-6">
                         <label for="karyawan_id" class="sr-only">ID Karyawan</label>
                         <input type="text" id="karyawan_id" name="karyawan_id" 
@@ -34,9 +31,6 @@
                                required 
                                autofocus>
                     </div>
-
-                    <input type="hidden" id="action-input" name="action" value="masuk">
-
                 </form>
             </div>
         </div>
@@ -52,15 +46,14 @@
             const statusText = document.getElementById('status-text');
             const cardIdInput = document.getElementById('karyawan_id');
 
-            // Map untuk styling status
-            const statusStyles = {
-                MASUK: { bg: 'bg-emerald-100', text: 'text-emerald-600' },
-                ISTIRAHAT: { bg: 'bg-blue-100', text: 'text-blue-600' },
-                KEMBALI: { bg: 'bg-indigo-100', text: 'text-indigo-600' },
-                PULANG: { bg: 'bg-rose-100', text: 'text-rose-600' }
+            // "Kamus" untuk mengubah angka mode menjadi teks dan gaya CSS
+            const modeMap = {
+                1: { text: 'MASUK', bg: 'bg-emerald-100', tc: 'text-emerald-600' },
+                2: { text: 'ISTIRAHAT', bg: 'bg-blue-100', tc: 'text-blue-600' },
+                3: { text: 'KEMBALI', bg: 'bg-indigo-100', tc: 'text-indigo-600' },
+                4: { text: 'PULANG', bg: 'bg-rose-100', tc: 'text-rose-600' }
             };
 
-            // Fungsi untuk update jam live
             function updateClock() {
                 const now = new Date();
                 const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -70,57 +63,54 @@
             updateClock();
             setInterval(updateClock, 1000);
 
-            // Fungsi untuk mengambil status scan terakhir dari server
-            async function fetchLatestScan() {
+            async function fetchLatestState() {
                 try {
-                    // [PENTING] URL ini perlu Anda buat di routes/api.php
-                    const response = await fetch("{{ route('api.latest.scans') }}");
+                    const response = await fetch("{{ route('api.latest.state') }}");
                     if (!response.ok) return;
 
                     const result = await response.json();
+                    
+                    // Cetak respons ke console untuk debugging
+                    // console.log("Data diterima dari server:", result);
 
-                    // Hapus notifikasi yang ada sebelumnya
-                    alertContainer.innerHTML = '';
+                    if (result) {
+                        // --- PEMBARUAN TAMPILAN MODE ---
+                        const modeData = modeMap[result.mode] || modeMap[1];
+                        statusText.textContent = modeData.text;
+                        statusDisplay.className = `mb-6 p-4 rounded-lg transition-all duration-300 ${modeData.bg}`;
+                        statusText.className = `text-3xl font-bold transition-all duration-300 ${modeData.tc}`;
 
-                    if (result && result.data) {
-                        const scan = result.data;
-                        
-                        // Buat elemen notifikasi baru
-                        const alertDiv = document.createElement('div');
-                        const isSuccess = result.status === 'success';
-                        
-                        alertDiv.className = `flex items-center p-4 mb-4 rounded-lg ${isSuccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
-                        alertDiv.setAttribute('role', 'alert');
-                        alertDiv.textContent = scan.message;
-                        alertContainer.appendChild(alertDiv);
-                        
-                        // Update tampilan status utama
-                        statusText.textContent = scan.action.toUpperCase();
-                        cardIdInput.value = scan.nama; // Tampilkan nama karyawan setelah scan
-                        
-                        // Update warna status display
-                        const newStyle = statusStyles[scan.action.toUpperCase()] || statusStyles.MASUK;
-                        statusDisplay.className = `mb-6 p-4 rounded-lg transition-all duration-300 ${newStyle.bg}`;
-                        statusText.className = `text-3xl font-bold transition-all duration-300 ${newStyle.text}`;
+                        // --- PEMBARUAN NOTIFIKASI SCAN ---
+                        if (result.scan) {
+                            alertContainer.innerHTML = ''; 
+                            const scan = result.scan;
+                            const alertDiv = document.createElement('div');
+                            const isSuccess = scan.status === 'success';
+                            
+                            alertDiv.className = `flex items-center p-4 mb-4 rounded-lg ${isSuccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                            alertDiv.setAttribute('role', 'alert');
+                            alertDiv.textContent = scan.data.message;
+                            alertContainer.appendChild(alertDiv);
+                            
+                            cardIdInput.value = scan.data.nama;
 
-                        // Hilangkan notifikasi dan reset input setelah 5 detik
-                        setTimeout(() => {
-                            alertDiv.style.transition = 'opacity 0.5s ease';
-                            alertDiv.style.opacity = '0';
                             setTimeout(() => {
-                                alertDiv.remove();
-                                cardIdInput.value = '';
-                                cardIdInput.placeholder = 'TEMPELKAN KARTU PADA SCANNER';
-                            }, 500);
-                        }, 5000);
+                                alertDiv.style.transition = 'opacity 0.5s ease';
+                                alertDiv.style.opacity = '0';
+                                setTimeout(() => {
+                                    alertDiv.remove();
+                                    cardIdInput.value = '';
+                                    cardIdInput.placeholder = 'TEMPELKAN KARTU PADA SCANNER';
+                                }, 500);
+                            }, 5000);
+                        }
                     }
                 } catch (error) {
-                    console.error('Gagal mengambil status scan:', error);
+                    console.error('Gagal mengambil status terbaru:', error);
                 }
             }
 
-            // Panggil fungsi fetch setiap 3 detik
-            setInterval(fetchLatestScan, 3000);
+            setInterval(fetchLatestState, 2000); // Cek status setiap 2 detik
         });
     </script>
     @endpush
