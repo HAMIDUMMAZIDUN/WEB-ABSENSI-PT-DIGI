@@ -72,7 +72,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/rekap-absensi/pdf', [AbsensiController::class, 'downloadPDF'])->name('rekap.absensi.pdf');
 
     // RUTE UNTUK MENAMPILKAN HALAMAN SCAN (PERLU LOGIN)
-    Route::get('/kehadiran-scan', [AbsensiController::class, 'showScanPage'])->name('kehadiran.scan.show');
+    Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name('kehadiran.scan.show');
 
     Route::get('/keterangan-kehadiran', [KeteranganKehadiranController::class, 'index'])->name('keterangan.kehadiran');
     Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, 'downloadPDF'])->name('keterangan.kehadiran.pdf');
