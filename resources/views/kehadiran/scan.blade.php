@@ -19,7 +19,7 @@
                     <p id="status-text" class="text-3xl font-bold text-emerald-600">MASUK</p>
                 </div>
 
-                <div id="dynamic-alert-container" class="h-16"></div>
+                <div id="dynamic-alert-container" class="h-16 mb-4"></div>
 
                 <form id="scan-form" action="#" method="POST" onsubmit="return false;">
                     @csrf
@@ -46,73 +46,74 @@
             const statusText = document.getElementById('status-text');
             const cardIdInput = document.getElementById('karyawan_id');
 
-            // "Kamus" untuk mengubah angka mode menjadi teks dan gaya CSS
             const modeMap = {
                 1: { text: 'MASUK', bg: 'bg-emerald-100', tc: 'text-emerald-600' },
                 2: { text: 'ISTIRAHAT', bg: 'bg-blue-100', tc: 'text-blue-600' },
                 3: { text: 'KEMBALI', bg: 'bg-indigo-100', tc: 'text-indigo-600' },
-                4: { text: 'PULANG', bg: 'bg-rose-100', tc: 'text-rose-600' }
+                4: { text: 'PULANG', bg: 'bg-rose-100', tc: 'text-rose-600' },
+                5: { text: 'PENDAFTARAN', bg: 'bg-amber-100', tc: 'text-amber-600' }
             };
 
             function updateClock() {
                 const now = new Date();
-                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-                dateElement.textContent = now.toLocaleDateString('id-ID', options);
+                dateElement.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
                 timeElement.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
             }
-            updateClock();
             setInterval(updateClock, 1000);
+            updateClock();
+
+            let alertTimeout;
+            function showAlert(message, isSuccess = true) {
+                clearTimeout(alertTimeout);
+                alertContainer.innerHTML = '';
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `p-4 rounded-lg transition-opacity duration-300 ${isSuccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                alertDiv.textContent = message;
+                alertContainer.appendChild(alertDiv);
+                alertTimeout = setTimeout(() => {
+                    alertDiv.style.opacity = '0';
+                    setTimeout(() => {
+                        alertDiv.remove();
+                        cardIdInput.value = '';
+                        cardIdInput.placeholder = 'TEMPELKAN KARTU PADA SCANNER';
+                    }, 500);
+                }, 5000);
+            }
+            
+            function updateModeDisplay(modeValue) {
+                const modeData = modeMap[modeValue] || modeMap[1];
+                statusText.textContent = modeData.text;
+                statusDisplay.className = `mb-6 p-4 rounded-lg transition-all duration-300 ${modeData.bg}`;
+                statusText.className = `text-3xl font-bold transition-all duration-300 ${modeData.tc}`;
+            }
 
             async function fetchLatestState() {
                 try {
                     const response = await fetch("{{ route('api.latest.state') }}");
                     if (!response.ok) return;
-
                     const result = await response.json();
-                    
-                    // Cetak respons ke console untuk debugging
-                    // console.log("Data diterima dari server:", result);
-
                     if (result) {
-                        // --- PEMBARUAN TAMPILAN MODE ---
-                        const modeData = modeMap[result.mode] || modeMap[1];
-                        statusText.textContent = modeData.text;
-                        statusDisplay.className = `mb-6 p-4 rounded-lg transition-all duration-300 ${modeData.bg}`;
-                        statusText.className = `text-3xl font-bold transition-all duration-300 ${modeData.tc}`;
-
-                        // --- PEMBARUAN NOTIFIKASI SCAN ---
+                        updateModeDisplay(result.mode);
                         if (result.scan) {
-                            alertContainer.innerHTML = ''; 
-                            const scan = result.scan;
-                            const alertDiv = document.createElement('div');
-                            const isSuccess = scan.status === 'success';
-                            
-                            alertDiv.className = `flex items-center p-4 mb-4 rounded-lg ${isSuccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
-                            alertDiv.setAttribute('role', 'alert');
-                            alertDiv.textContent = scan.data.message;
-                            alertContainer.appendChild(alertDiv);
-                            
-                            cardIdInput.value = scan.data.nama;
-
-                            setTimeout(() => {
-                                alertDiv.style.transition = 'opacity 0.5s ease';
-                                alertDiv.style.opacity = '0';
-                                setTimeout(() => {
-                                    alertDiv.remove();
-                                    cardIdInput.value = '';
-                                    cardIdInput.placeholder = 'TEMPELKAN KARTU PADA SCANNER';
-                                }, 500);
-                            }, 5000);
+                            showAlert(result.scan.data.message, result.scan.status === 'success');
+                            cardIdInput.value = result.scan.data.nama;
                         }
                     }
                 } catch (error) {
-                    console.error('Gagal mengambil status terbaru:', error);
+                    console.error('Gagal mengambil status:', error);
                 }
             }
+            setInterval(fetchLatestState, 2000);
 
-            setInterval(fetchLatestState, 2000); // Cek status setiap 2 detik
+            if (window.Echo) {
+                window.Echo.channel('scan-registrasi')
+                    .listen('.RfidScannedForRegistration', (e) => {
+                        updateModeDisplay(5);
+                        showAlert(`Mode Pendaftaran: Kartu ${e.rfidTag} siap didaftarkan.`, true);
+                        cardIdInput.value = e.rfidTag;
+                    });
+            }
         });
     </script>
     @endpush
 </x-app-layout>
-

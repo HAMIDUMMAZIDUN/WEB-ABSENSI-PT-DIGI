@@ -16,9 +16,10 @@ class MasterKaryawan extends Model
 
     /**
      * Kolom-kolom yang diizinkan untuk diisi secara massal (mass assignable).
+     * Menambahkan 'nomor_kartu' dan 'dept_colour' agar sesuai dengan migrasi dan seeder.
      */
     protected $fillable = [
-        'id', 
+        'id',
         'nama_karyawan',
         'email',
         'nik',
@@ -29,15 +30,18 @@ class MasterKaryawan extends Model
         'tanggal_bergabung',
         'foto',
         'status',
+        'nomor_kartu', // Ditambahkan
+        'dept_colour', // Ditambahkan
     ];
 
     /**
      * Mendefinisikan relasi one-to-one ke model User.
      * Setiap record karyawan dimiliki oleh satu user.
+     * Foreign key diubah menjadi 'id' agar sesuai dengan struktur tabel di migrasi.
      */
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'id');
     }
 
     /**
@@ -47,4 +51,13 @@ class MasterKaryawan extends Model
     {
         return $this->hasMany(\App\Models\Absensi::class, 'karyawan_id');
     }
+
+    /**
+     * Mendefinisikan relasi untuk mengambil data absensi hari ini.
+     */
+    public function absensiHariIni()
+    {
+        return $this->hasOne(Absensi::class, 'karyawan_id')->whereDate('tanggal', today());
+    }
 }
+

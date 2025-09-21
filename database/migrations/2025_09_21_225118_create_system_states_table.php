@@ -10,13 +10,14 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('system_states', function (Blueprint $table) {
-        $table->string('key')->primary();
-        $table->string('value');
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('system_states', function (Blueprint $table) {
+            $table->id();
+            $table->string('key')->unique(); // Untuk menyimpan nama setting, misal: 'current_attendance_mode'
+            $table->text('value')->nullable(); // Untuk menyimpan nilainya, misal: '1', '2', dll.
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

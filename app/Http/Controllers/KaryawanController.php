@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Events\RfidScanned;
+use App\Events\RfidScannedForRegistration;
 
 class KaryawanController extends Controller
 {
@@ -56,10 +58,11 @@ class KaryawanController extends Controller
             'alamat' => 'required|string',
             'bagian' => 'required|string',
             'role' => 'required|string',
-            'tanggal_bergabung' => 'required|date_format:d/m/Y',
+            'tanggal_bergabung' => 'required|date',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'nomor_kartu' => 'required|string|max:50|unique:master_karyawan,nomor_kartu',
         ]);
+        
         DB::beginTransaction();
         try {
             $user = User::create([
@@ -67,8 +70,10 @@ class KaryawanController extends Controller
                 'email' => $validatedData['email'],
                 'password' => Hash::make($validatedData['nik']),
             ]);
+
             $dataToStore = $validatedData;
-            $dataToStore['id'] = $user->id;
+            $dataToStore['user_id'] = $user->id;
+
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
                 $namaKaryawan = $validatedData['nama_karyawan'];
@@ -77,7 +82,10 @@ class KaryawanController extends Controller
                 $fileName = $safeName . '-' . time() . '.' . $extension;
                 $file->move(public_path('photos/karyawan'), $fileName);
                 $dataToStore['foto'] = 'photos/karyawan/' . $fileName;
+            } else {
+                $dataToStore['foto'] = 'images/default_avatar.png';
             }
+
             switch ($validatedData['bagian']) {
                 case 'Engineering': $dataToStore['dept_colour'] = '#EF4444'; break;
                 case 'Marketing': $dataToStore['dept_colour'] = '#22C55E'; break;
@@ -85,9 +93,11 @@ class KaryawanController extends Controller
                 case 'Product': $dataToStore['dept_colour'] = '#6366F1'; break;
                 default: $dataToStore['dept_colour'] = '#6B7280';
             }
+            
             $dataToStore['status'] = 'aktif';
-            $dataToStore['tanggal_bergabung'] = Carbon::createFromFormat('d/m/Y', $validatedData['tanggal_bergabung'])->format('Y-m-d');
+            
             MasterKaryawan::create($dataToStore);
+
             DB::commit();
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil ditambahkan!');
         } catch (\Exception $e) {
@@ -103,7 +113,7 @@ class KaryawanController extends Controller
 
     public function update(Request $request, MasterKaryawan $karyawan)
     {
-        $userId = $karyawan->id;
+        $userId = $karyawan->user->id ?? null;
         $validatedData = $request->validate([
             'nama_karyawan' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', Rule::unique('master_karyawan')->ignore($karyawan->id), Rule::unique('users')->ignore($userId)],
@@ -112,9 +122,10 @@ class KaryawanController extends Controller
             'alamat' => 'required|string',
             'bagian' => 'required|string',
             'role' => 'required|string',
-            'tanggal_bergabung' => 'required|date_format:d/m/Y',
+            'tanggal_bergabung' => 'required|date',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
+        
         DB::beginTransaction();
         try {
             if($karyawan->user) {
@@ -125,7 +136,7 @@ class KaryawanController extends Controller
             }
             $dataToUpdate = $validatedData;
             if ($request->hasFile('photo')) {
-                if ($karyawan->foto && $karyawan->foto !== 'photos/karyawan/default.png' && file_exists(public_path($karyawan->foto))) {
+                if ($karyawan->foto && $karyawan->foto !== 'images/default_avatar.png' && file_exists(public_path($karyawan->foto))) {
                     unlink(public_path($karyawan->foto));
                 }
                 $file = $request->file('photo');
@@ -136,7 +147,7 @@ class KaryawanController extends Controller
                 $file->move(public_path('photos/karyawan'), $fileName);
                 $dataToUpdate['foto'] = 'photos/karyawan/' . $fileName;
             }
-            unset($dataToUpdate['photo']);
+            
             switch ($validatedData['bagian']) {
                 case 'Engineering': $dataToUpdate['dept_colour'] = '#EF4444'; break;
                 case 'Marketing': $dataToUpdate['dept_colour'] = '#22C55E'; break;
@@ -144,7 +155,6 @@ class KaryawanController extends Controller
                 case 'Product': $dataToUpdate['dept_colour'] = '#6366F1'; break;
                 default: $dataToUpdate['dept_colour'] = '#6B7280';
             }
-            $dataToUpdate['tanggal_bergabung'] = Carbon::createFromFormat('d/m/Y', $validatedData['tanggal_bergabung'])->format('Y-m-d');
             $karyawan->update($dataToUpdate);
             DB::commit();
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil diperbarui.');
@@ -158,7 +168,7 @@ class KaryawanController extends Controller
     {
         DB::beginTransaction();
         try {
-            if ($karyawan->foto && $karyawan->foto !== 'photos/karyawan/default.png' && file_exists(public_path($karyawan->foto))) {
+            if ($karyawan->foto && $karyawan->foto !== 'images/default_avatar.png' && file_exists(public_path($karyawan->foto))) {
                 unlink(public_path($karyawan->foto));
             }
             if ($karyawan->user) {
@@ -200,12 +210,12 @@ class KaryawanController extends Controller
 
         $idTag = $request->input('karyawan_id');
         $today = Carbon::today();
-        
-        $modes = [1 => 'masuk', 2 => 'istirahat', 3 => 'kembali', 4 => 'pulang'];
+
+        $modes = [1 => 'masuk', 2 => 'istirahat', 3 => 'kembali', 4 => 'pulang', 5 => 'pendaftaran'];
         $currentModeValue = SystemState::where('key', 'current_attendance_mode')->value('value');
         
         if (!isset($modes[(int)$currentModeValue])) {
-             return response()->json(['error' => 'Mode sistem tidak valid atau belum diset.'], 500);
+            return response()->json(['error' => 'Mode sistem tidak valid atau belum diset.'], 500);
         }
         $currentModeString = $modes[(int)$currentModeValue];
 
@@ -233,6 +243,11 @@ class KaryawanController extends Controller
                 return response()->json(['error' => $errorMessage], 409);
             }
             Absensi::create(['karyawan_id' => $karyawan->id, 'tanggal' => $today, 'jam_masuk' => Carbon::now()]);
+            
+            if ($karyawan->user) {
+                $karyawan->user->update(['attendance_status' => 1]);
+            }
+            
             $successMessage = "Absen Masuk: Selamat datang, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -251,13 +266,18 @@ class KaryawanController extends Controller
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_istirahat' => Carbon::now()]);
+
+            if ($karyawan->user) {
+                $karyawan->user->update(['attendance_status' => 2]);
+            }
+
             $successMessage = "Istirahat: Selamat istirahat, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
         }
 
         if ($currentModeString === 'kembali') {
-             if (!$absensiHariIni->jam_istirahat) {
+            if (!$absensiHariIni->jam_istirahat) {
                 $errorMessage = "{$karyawan->nama_karyawan} belum mulai istirahat.";
                 $cacheNotification('error', $errorMessage, $karyawan->nama_karyawan, $currentModeString);
                 return response()->json(['error' => $errorMessage], 412);
@@ -268,6 +288,11 @@ class KaryawanController extends Controller
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_kembali' => Carbon::now()]);
+
+            if ($karyawan->user) {
+                $karyawan->user->update(['attendance_status' => 3]);
+            }
+
             $successMessage = "Kembali: Selamat bekerja kembali, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -280,6 +305,11 @@ class KaryawanController extends Controller
                 return response()->json(['error' => $errorMessage], 409);
             }
             $absensiHariIni->update(['jam_pulang' => Carbon::now()]);
+            
+            if ($karyawan->user) {
+                $karyawan->user->update(['attendance_status' => 4]);
+            }
+
             $successMessage = "Absen Pulang: Terima kasih, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -313,5 +343,33 @@ class KaryawanController extends Controller
             'scan' => $notification
         ]);
     }
-}
+    
+    public function broadcastRfidRegistration(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'rfidTag' => 'required|string|max:50',
+        ]);
 
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()->first()], 422);
+        }
+
+        $rfidTag = $request->input('rfidTag');
+        
+        $isRegistered = MasterKaryawan::where('nomor_kartu', $rfidTag)->exists();
+
+        if ($isRegistered) {
+            return response()->json([
+                'success' => false,
+                'message' => 'RFID tag ' . $rfidTag . ' sudah terdaftar.'
+            ], 409);
+        }
+
+        broadcast(new RfidScannedForRegistration($rfidTag))->toOthers();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'RFID tag ' . $rfidTag . ' broadcasted successfully.'
+        ], 200);
+    }
+}

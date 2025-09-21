@@ -22,4 +22,5 @@ Route::post('/update-mode', [KaryawanController::class, 'updateMode'])->name('ap
 
 // [DIPERBARUI] Rute untuk halaman scan (JavaScript) untuk mengambil status dan notifikasi terbaru
 Route::get('/get-latest-state', [KaryawanController::class, 'getLatestState'])->name('api.latest.state');
-
+Route::post('/rfid-for-registration', [KaryawanController::class, 'broadcastRfidRegistration'])->name('api.rfid.broadcast');
+Route::post('/scan', [KaryawanController::class, 'storeScan']);

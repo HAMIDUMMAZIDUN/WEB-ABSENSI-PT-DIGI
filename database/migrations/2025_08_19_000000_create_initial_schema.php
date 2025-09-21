@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. TABEL USERS (dengan semua modifikasi digabung dan diurutkan)
+        // 1. TABEL USERS (Digabung dengan kolom attendance_status)
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -25,6 +25,8 @@ return new class extends Migration
             $table->string('otp_code')->nullable();
             $table->timestamp('otp_expires_at')->nullable();
             $table->rememberToken();
+            // Kolom dari migrasi lain ditambahkan di sini
+            $table->tinyInteger('attendance_status')->unsigned()->nullable()->comment('1: Masuk, 2: Istirahat, 3: Kembali, 4: Pulang');
             $table->timestamps();
         });
 
@@ -101,20 +103,27 @@ return new class extends Migration
             $table->timestamp('failed_at')->useCurrent();
         });
 
-        // 4. TABEL MASTER KARYAWAN & EMPLOYEES
+        // 4. TABEL MASTER KARYAWAN & EMPLOYEES (DIPERBAIKI)
         Schema::create('master_karyawan', function (Blueprint $table) {
-            $table->id();
+            // Kunci utama yang juga merupakan foreign key ke tabel users
+            $table->unsignedBigInteger('id')->primary();
+            $table->foreign('id')->references('id')->on('users')->onDelete('cascade');
+
             $table->string('foto')->nullable();
             $table->string('nik')->unique();
             $table->string('nama_karyawan');
             $table->string('email')->unique();
             $table->string('bagian');
-            // PERBAIKAN DI SINI: Menambahkan 'backend' ke dalam enum role
-            $table->enum('role', ['admin', 'karyawan', 'manager', 'hrd', 'backend']); 
-            $table->enum('status', ['aktif', 'tidak_aktif', 'cuti', 'resign']);
+            $table->string('role'); // Diubah dari enum ke string agar cocok dengan seeder
+            $table->string('status'); // Diubah dari enum ke string agar cocok dengan seeder
             $table->date('tanggal_bergabung');
             $table->text('alamat')->nullable();
             $table->string('kontak');
+            
+            // --- Kolom yang hilang ditambahkan di sini ---
+            $table->string('nomor_kartu', 50)->unique();
+            $table->string('dept_colour', 7)->nullable();
+
             $table->timestamps();
         });
 
@@ -138,13 +147,16 @@ return new class extends Migration
             $table->timestamps();
         });
         
-        Schema::create('absensi', function (Blueprint $table) {
+        // Tabel absensi diperbarui dengan struktur yang lebih lengkap
+        Schema::create('absensis', function (Blueprint $table) {
             $table->id();
             $table->foreignId('karyawan_id')->constrained('master_karyawan')->onDelete('cascade');
-            $table->date('tanggal'); 
-            $table->dateTime('jam_masuk')->nullable();
-            $table->dateTime('jam_pulang')->nullable(); 
-            $table->timestamps(); 
+            $table->date('tanggal');
+            $table->timestamp('jam_masuk')->nullable();
+            $table->timestamp('jam_istirahat')->nullable();
+            $table->timestamp('jam_kembali')->nullable();
+            $table->timestamp('jam_pulang')->nullable();
+            $table->timestamps();
         });
 
         Schema::create('keterangan_kehadirans', function (Blueprint $table) {
@@ -164,7 +176,7 @@ return new class extends Migration
     {
         // Hapus dalam urutan terbalik untuk menghindari error foreign key
         Schema::dropIfExists('keterangan_kehadirans');
-        Schema::dropIfExists('absensi');
+        Schema::dropIfExists('absensis'); // Diperbarui
         Schema::dropIfExists('attendances');
         Schema::dropIfExists('employees');
         Schema::dropIfExists('master_karyawan');
@@ -179,3 +191,4 @@ return new class extends Migration
         Schema::dropIfExists('users');
     }
 };
+
