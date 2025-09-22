@@ -79,7 +79,7 @@
                          Lihat Proyek di GitHub &rarr;
                      </a>
                      <a href="{{ route('login') }}" class="inline-block bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
-                         Login untuk Absensi &rarr;
+                         Login Admin &rarr;
                      </a>
                   <a href="{{ route('kehadiran.scan.show') }}" class="inline-block bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
                         Halaman Scan Absen &rarr;

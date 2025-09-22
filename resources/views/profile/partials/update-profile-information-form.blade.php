@@ -1,4 +1,3 @@
-{{-- 1. Inisialisasi 'photoPreview' dengan URL foto saat ini atau default --}}
 <section x-data="{ photoPreview: '{{ Auth::user()->foto ? asset('storage/' . Auth::user()->foto) : asset('images/default_avatar.png') }}' }">
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
@@ -10,9 +9,9 @@
         
         <div class="flex items-center space-x-6">
             <div class="flex-shrink-0">
-                {{-- 2. Gunakan satu elemen <img> untuk pratinjau yang dinamis --}}
                 <span class="block h-20 w-20 rounded-full overflow-hidden">
-                <img src="{{ asset('images/default_avatar.png') }}"class="w-full h-full object-cover" alt="Pratinjau Foto Profil">
+                    {{-- 3. Gunakan 'photoPreview' untuk pratinjau dan gambar yang ada --}}
+                    <img :src="photoPreview" alt="Pratinjau Foto Profil" class="w-full h-full object-cover">
                 </span>
             </div>
             <div class="flex-grow">
@@ -36,15 +35,14 @@
                 <x-input-error class="mt-2" :messages="$errors->get('foto')" />
             </div>
         </div>
-
-        {{-- Input Nama --}}
+        
+        {{-- Bagian Nama dan Email tetap sama seperti sebelumnya --}}
         <div>
             <x-input-label for="name" value="Nama" />
             <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
-        {{-- Input Email --}}
         <div>
             <x-input-label for="email" value="Email" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
@@ -67,7 +65,6 @@
             @endif
         </div>
 
-        {{-- Tombol Simpan --}}
         <div class="flex items-center gap-4">
             <x-primary-button>Simpan</x-primary-button>
             @if (session('status') === 'profile-updated')

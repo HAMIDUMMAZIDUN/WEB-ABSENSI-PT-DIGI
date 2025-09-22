@@ -50,9 +50,6 @@
 </head>
 <body class="font-sans antialiased h-full">
     <div x-data="{ sidebarOpen: false }" class="flex h-screen bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
-
-        <!-- Sidebar -->
-        <!-- Sidebar hanya ditampilkan jika pengguna login -->
         @auth
         <aside 
             @mouseleave="sidebarOpen = false"

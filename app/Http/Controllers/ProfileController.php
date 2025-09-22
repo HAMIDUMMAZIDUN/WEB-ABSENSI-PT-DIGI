@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str; // <-- 1. PASTIKAN STR FACADE DI-IMPORT
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Menampilkan form profil pengguna.
      */
     public function edit(Request $request): View
     {
@@ -24,7 +24,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Memperbarui informasi profil pengguna, termasuk foto.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -35,30 +35,19 @@ class ProfileController extends Controller
             $user->email_verified_at = null;
         }
 
-        // --- LOGIKA BARU UNTUK PROSES UPLOAD FOTO ---
+        // --- LOGIKA UPLOAD FOTO YANG DIPERBAIKI ---
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada
-            if ($user->foto) {
+            if ($user->foto && Storage::disk('public')->exists($user->foto)) {
                 Storage::disk('public')->delete($user->foto);
             }
 
-            // 2. Siapkan nama file baru berdasarkan nama karyawan
-            $file = $request->file('foto');
-            $namaKaryawan = $user->name; // Mengambil nama dari user
+            // Simpan foto baru di direktori 'fotos_profil' di dalam storage/app/public
+            // Path yang dikembalikan akan relatif, misalnya: 'fotos_profil/namafile.jpg'
+            $path = $request->file('foto')->store('fotos_profil', 'public');
             
-            // Mengubah nama menjadi format aman (contoh: "Ujang Sutejo" -> "ujang-sutejo")
-            $namaFileAman = Str::slug($namaKaryawan); 
-            
-            // Mengambil ekstensi asli file (contoh: .jpg, .png)
-            $ekstensi = $file->getClientOriginalExtension();
-
-            // Menggabungkan semuanya menjadi nama file unik untuk mencegah duplikat
-            $namaFileFinal = $namaFileAman . '_' . time() . '.' . $ekstensi;
-
-            // Pindahkan file langsung ke public/images
-            $file->move(public_path('images'), $namaFileFinal);
-            $user->foto = $namaFileFinal; 
-
+            // Simpan path ini ke database
+            $user->foto = $path;
         }
         // --- AKHIR LOGIKA UPLOAD FOTO ---
 
@@ -68,7 +57,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Menghapus akun pengguna.
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -79,9 +68,8 @@ class ProfileController extends Controller
         $user = $request->user();
         Auth::logout();
 
-        // Hapus juga foto profil dari storage saat akun dihapus
-        // 4. Perbaikan kecil: Menggunakan 'foto' agar konsisten
-        if ($user->foto) {
+        // Hapus foto profil dari storage saat akun dihapus
+        if ($user->foto && Storage::disk('public')->exists($user->foto)) {
             Storage::disk('public')->delete($user->foto);
         }
 
