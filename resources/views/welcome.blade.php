@@ -20,7 +20,7 @@
 
     <div class="w-full max-w-4xl mx-auto bg-white dark:bg-gray-800 shadow-2xl rounded-xl overflow-hidden">
         
-        <!-- Header: Ditambahkan tombol Login di sini -->
+        <!-- Header -->
         <header class="bg-blue-600 dark:bg-blue-800 text-white p-6 flex justify-between items-center shadow-md">
             <div class="text-left">
                 <h1 class="text-3xl font-bold">Kelompok Magang Keren</h1>
@@ -73,15 +73,18 @@
                     <p class="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
                         Aplikasi absensi berbasis web yang menggunakan RFID (Radio-Frequency Identification) adalah sebuah sistem modern untuk mencatat kehadiran secara otomatis. Karyawan atau siswa cukup menempelkan kartu atau tag RFID mereka ke sebuah alat pembaca (RFID reader), dan data kehadiran mereka akan langsung terekam dan tersimpan di database.
                     </p>
-                    <!-- Tombol Aksi: Diperbarui -->
+                    <!-- Tombol Aksi: Diperbarui dengan tombol baru -->
                    <div class="mt-6 flex flex-col sm:flex-row gap-4">
-                    <a href="https://github.com/HAMIDUMMAZIDUN/WEB-ABSENSI-PT-DIGI.git" target="_blank" rel="noopener noreferrer" class="inline-block bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
-                        Lihat Proyek di GitHub &rarr;
+                     <a href="https://github.com/HAMIDUMMAZIDUN/WEB-ABSENSI-PT-DIGI.git" target="_blank" rel="noopener noreferrer" class="inline-block bg-gray-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-900 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
+                         Lihat Proyek di GitHub &rarr;
+                     </a>
+                     <a href="{{ route('login') }}" class="inline-block bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
+                         Login untuk Absensi &rarr;
+                     </a>
+                  <a href="{{ route('kehadiran.scan.show') }}" class="inline-block bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
+                        Halaman Scan Absen &rarr;
                     </a>
-                      <a href="{{ route('login') }}" class="inline-block bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-300 ease-in-out text-center shadow-md transition-transform transform hover:scale-105">
-                        Login untuk Absensi &rarr;
-                      </a>
-                    </div>
+                   </div>
                 </div>
             </section>
         </main>

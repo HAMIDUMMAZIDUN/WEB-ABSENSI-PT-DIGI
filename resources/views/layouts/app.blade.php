@@ -35,9 +35,10 @@
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                 },
             },
-        }
+        };
 
         ;(function() {
+            // Kode ini sudah aman karena menggunakan null-safe operator (?->)
             const theme = localStorage.getItem('theme') || '{{ Auth::user()?->settings['theme'] ?? 'light' }}';
             if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
@@ -51,6 +52,8 @@
     <div x-data="{ sidebarOpen: false }" class="flex h-screen bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
 
         <!-- Sidebar -->
+        <!-- Sidebar hanya ditampilkan jika pengguna login -->
+        @auth
         <aside 
             @mouseleave="sidebarOpen = false"
             class="sidebar fixed inset-y-0 left-0 z-40 w-64 flex-shrink-0 flex flex-col bg-white dark:bg-gray-800 p-4 transform lg:relative lg:translate-x-0"
@@ -95,6 +98,7 @@
                 </form>
             </div>
         </aside>
+        @endauth
 
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col">
@@ -102,6 +106,7 @@
             <header class="flex-shrink-0 flex items-center justify-between p-4 sm:p-6 border-b dark:border-gray-700">
                 <div class="flex items-center gap-4">
                     <!-- Hamburger Button -->
+                    @auth
                     <button 
                         @mouseenter="sidebarOpen = true"
                         @click.stop="sidebarOpen = !sidebarOpen"
@@ -109,6 +114,7 @@
                     >
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
+                    @endauth
                     <!-- Header Slot for Page Titles -->
                     @if (isset($header))
                         {{ $header }}
@@ -116,6 +122,7 @@
                 </div>
                 
                 <!-- Right-side header (Profile, Notif, etc.) -->
+                @auth
                 <div class="flex items-center space-x-4">
                     <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
                         <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
@@ -137,6 +144,12 @@
                         @endif
                     </a>
                 </div>
+                @else
+                <!-- Tombol untuk Pengunjung (Guest) -->
+                <div class="flex items-center space-x-4">
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Log in</a>
+                </div>
+                @endauth
             </header>
 
             <!-- Page Content -->

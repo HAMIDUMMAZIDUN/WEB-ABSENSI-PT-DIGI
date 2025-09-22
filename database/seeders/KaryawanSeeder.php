@@ -21,9 +21,9 @@ class KaryawanSeeder extends Seeder
             'name' => 'Admin',
             'username' => 'admin',
             'email' => 'admin@example.com',
-            'role' => 'admin', // TAMBAHKAN INI
+            'role' => 'admin', 
             'email_verified_at' => now(),
-            'password' => Hash::make('password'), // Ganti password ini
+            'password' => Hash::make('password'), 
             'remember_token' => Str::random(10),
         ]);
 

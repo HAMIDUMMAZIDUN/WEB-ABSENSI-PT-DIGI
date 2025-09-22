@@ -19,37 +19,28 @@ use App\Http\Controllers\Auth\{OtpPasswordController,PasswordController,Password
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Di sini Anda mendaftarkan rute web untuk aplikasi Anda. Rute-rute ini
-| dimuat oleh RouteServiceProvider dan semuanya akan
-| ditugaskan ke grup middleware "web".
-|
 */
 
 // RUTE UTAMA APLIKASI
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 
-// RUTE UNTUK PROSES LUPA PASSWORD DENGAN OTP
+// ========================================================================
+// RUTE PUBLIK BARU UNTUK HALAMAN SCAN
+// Rute ini sekarang bisa diakses siapa saja tanpa perlu login.
+// ========================================================================
+Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name('kehadiran.scan.show');
 
+
+// RUTE UNTUK PROSES LUPA PASSWORD DENGAN OTP
 Route::middleware('guest')->name('password.')->group(function () {
-    // Menampilkan form lupa password
-    Route::get('/auth.forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('request');
-    
-    // Memproses permintaan dan mengirim link ke email
-    Route::post('/auth.forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])->name('email');
-    
-    // Menampilkan form reset password (diakses dari link di email)
-    // {token} adalah token unik yang ada di URL
-    Route::get('/auth.reset-password/{token}', [PasswordResetLinkController::class, 'showResetForm'])->name('password.reset');
-    // Memproses dan menyimpan password baru
-    Route::put('/auth.reset-password', [PasswordResetLinkController::class, 'reset'])->name('update');
+    // ... (kode rute lupa password Anda tetap di sini)
     Route::get('/auth.forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->middleware('guest')
                 ->name('password.request');
 
     Route::post('/auth.forgot-password', [PasswordResetLinkController::class, 'store'])
-            ->middleware('guest')
-            ->name('password.email');
+                ->middleware('guest')
+                ->name('password.email');
 });
 
 
@@ -71,8 +62,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/rekap-absensi', [AbsensiController::class, 'index'])->name('rekap.absensi');
     Route::get('/rekap-absensi/pdf', [AbsensiController::class, 'downloadPDF'])->name('rekap.absensi.pdf');
 
-    // RUTE UNTUK MENAMPILKAN HALAMAN SCAN (PERLU LOGIN)
-    Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name('kehadiran.scan.show');
+    // RUTE UNTUK HALAMAN SCAN (SEBELUMNYA DI SINI, SEKARANG SUDAH DIPINDAHKAN KE ATAS)
+    // Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name('kehadiran.scan.show');
 
     Route::get('/keterangan-kehadiran', [KeteranganKehadiranController::class, 'index'])->name('keterangan.kehadiran');
     Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, 'downloadPDF'])->name('keterangan.kehadiran.pdf');
