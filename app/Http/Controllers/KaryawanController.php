@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\MasterKaryawan;
-use App\Models\User;
 use App\Models\Absensi;
 use App\Models\SystemState;
 use Illuminate\Support\Carbon;
@@ -22,7 +21,7 @@ class KaryawanController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $query = MasterKaryawan::with('user');
+        $query = MasterKaryawan::query();
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_karyawan', 'like', '%' . $search . '%')
@@ -52,7 +51,7 @@ class KaryawanController extends Controller
     {
         $validatedData = $request->validate([
             'nama_karyawan' => 'required|string|max:255',
-            'email' => 'required|email|unique:master_karyawan,email|unique:users,email',
+            'email' => 'required|email|unique:master_karyawan,email',
             'nik' => 'required|digits:16|unique:master_karyawan,nik',
             'kontak' => 'required|string|max:20',
             'alamat' => 'required|string',
@@ -65,14 +64,7 @@ class KaryawanController extends Controller
         
         DB::beginTransaction();
         try {
-            $user = User::create([
-                'name' => $validatedData['nama_karyawan'],
-                'email' => $validatedData['email'],
-                'password' => Hash::make($validatedData['nik']),
-            ]);
-
             $dataToStore = $validatedData;
-            $dataToStore['user_id'] = $user->id;
 
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
@@ -113,10 +105,9 @@ class KaryawanController extends Controller
 
     public function update(Request $request, MasterKaryawan $karyawan)
     {
-        $userId = $karyawan->user->id ?? null;
         $validatedData = $request->validate([
             'nama_karyawan' => 'required|string|max:255',
-            'email' => ['required', 'email', 'max:255', Rule::unique('master_karyawan')->ignore($karyawan->id), Rule::unique('users')->ignore($userId)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('master_karyawan')->ignore($karyawan->id)],
             'nik' => ['required', 'string', 'max:255', Rule::unique('master_karyawan')->ignore($karyawan->id)],
             'kontak' => 'required|string|max:255',
             'alamat' => 'required|string',
@@ -128,12 +119,6 @@ class KaryawanController extends Controller
         
         DB::beginTransaction();
         try {
-            if($karyawan->user) {
-                $karyawan->user->update([
-                    'name' => $validatedData['nama_karyawan'],
-                    'email' => $validatedData['email'],
-                ]);
-            }
             $dataToUpdate = $validatedData;
             if ($request->hasFile('photo')) {
                 if ($karyawan->foto && $karyawan->foto !== 'images/default_avatar.png' && file_exists(public_path($karyawan->foto))) {
@@ -171,9 +156,6 @@ class KaryawanController extends Controller
             if ($karyawan->foto && $karyawan->foto !== 'images/default_avatar.png' && file_exists(public_path($karyawan->foto))) {
                 unlink(public_path($karyawan->foto));
             }
-            if ($karyawan->user) {
-                $karyawan->user->delete();
-            }
             $karyawan->delete();
             DB::commit();
             return redirect()->route('karyawan.index')->with('success', 'Data karyawan berhasil dihapus!');
@@ -182,7 +164,7 @@ class KaryawanController extends Controller
             return redirect()->route('karyawan.index')->with('error', 'Gagal menghapus data karyawan: ' . $e->getMessage());
         }
     }
-
+    
     public function dashboard(Request $request)
     {
         $searchQuery = $request->query('search');
@@ -244,10 +226,6 @@ class KaryawanController extends Controller
             }
             Absensi::create(['karyawan_id' => $karyawan->id, 'tanggal' => $today, 'jam_masuk' => Carbon::now()]);
             
-            if ($karyawan->user) {
-                $karyawan->user->update(['attendance_status' => 1]);
-            }
-            
             $successMessage = "Absen Masuk: Selamat datang, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -267,10 +245,6 @@ class KaryawanController extends Controller
             }
             $absensiHariIni->update(['jam_istirahat' => Carbon::now()]);
 
-            if ($karyawan->user) {
-                $karyawan->user->update(['attendance_status' => 2]);
-            }
-
             $successMessage = "Istirahat: Selamat istirahat, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -289,10 +263,6 @@ class KaryawanController extends Controller
             }
             $absensiHariIni->update(['jam_kembali' => Carbon::now()]);
 
-            if ($karyawan->user) {
-                $karyawan->user->update(['attendance_status' => 3]);
-            }
-
             $successMessage = "Kembali: Selamat bekerja kembali, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -306,10 +276,6 @@ class KaryawanController extends Controller
             }
             $absensiHariIni->update(['jam_pulang' => Carbon::now()]);
             
-            if ($karyawan->user) {
-                $karyawan->user->update(['attendance_status' => 4]);
-            }
-
             $successMessage = "Absen Pulang: Terima kasih, {$karyawan->nama_karyawan}!";
             $cacheNotification('success', $successMessage, $karyawan->nama_karyawan, $currentModeString);
             return response()->json(['success' => $successMessage], 200);
@@ -321,7 +287,7 @@ class KaryawanController extends Controller
     public function updateMode(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'mode_value' => 'required|integer|between:1,4',
+            'mode_value' => 'required|integer|between:1,5',
         ]);
         if ($validator->fails()) {
             return response()->json(['error' => $validator->errors()->first()], 422);

@@ -26,10 +26,10 @@
                     <div class="mb-6">
                         <label for="karyawan_id" class="sr-only">ID Karyawan</label>
                         <input type="text" id="karyawan_id" name="karyawan_id" 
-                               class="bg-gray-100 border-2 border-gray-300 text-gray-900 text-lg text-center rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block w-full p-4 transition-all duration-300" 
-                               placeholder="TEMPELKAN KARTU PADA SCANNER" 
-                               required 
-                               autofocus>
+                            class="bg-gray-100 border-2 border-gray-300 text-gray-900 text-lg text-center rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block w-full p-4 transition-all duration-300" 
+                            placeholder="TEMPELKAN KARTU PADA SCANNER" 
+                            required 
+                            autofocus>
                     </div>
                 </form>
             </div>

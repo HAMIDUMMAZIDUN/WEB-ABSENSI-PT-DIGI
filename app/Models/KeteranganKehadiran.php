@@ -21,11 +21,6 @@ class KeteranganKehadiran extends Model
         'status',
         'keterangan',
     ];
-
-    /**
-     * Mendefinisikan relasi ke model Karyawan.
-     * Setiap catatan keterangan kehadiran "dimiliki oleh" satu karyawan.
-     */
     public function karyawan(): BelongsTo
     {
         return $this->belongsTo(Karyawan::class);

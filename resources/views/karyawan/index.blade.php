@@ -57,10 +57,30 @@
             </div>
         </div>
     </div>
-        
+    
+    {{-- ========================================================== --}}
+    {{-- BAGIAN BARU: Tambahkan library SweetAlert di sini --}}
+    {{-- ========================================================== --}}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            
+            // ==========================================================
+            // BAGIAN BARU: Script untuk menampilkan notifikasi sukses
+            // ==========================================================
+            @if(session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: '{{ session('success') }}',
+                    timer: 2500, // Alert akan hilang setelah 2.5 detik
+                    showConfirmButton: false
+                });
+            @endif
+            // ==========================================================
+
             const searchInput = document.getElementById('searchInput');
             const tableContainer = document.getElementById('karyawan-data-container');
             const loadingIndicator = document.getElementById('loading-indicator');

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Data Karyawan</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -132,47 +133,69 @@
             </form> 
         </div>
     </div>
-    
-    @vite(['resources/js/app.js'])
     <script>
-        function previewImage(event) {
-            const input = event.target;
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const output = document.getElementById('imagePreview');
-                    output.src = e.target.result;
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
+    // Fungsi untuk preview gambar
+    function previewImage(event) {
+        const input = event.target;
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const output = document.getElementById('imagePreview');
+                output.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Listener untuk DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', function () {
+        
+        // Bagian Laravel Echo
+        const rfidInput = document.getElementById('nomor_kartu');
+        if (rfidInput && window.Echo) {
+            console.log('Listening for RFID registration broadcast...');
+            window.Echo.channel('scan-registrasi')
+                .listen('.RfidScannedForRegistration', (e) => {
+                    console.log('Card scanned for registration:', e);
+                    if (e.rfidTag) {
+                        rfidInput.value = e.rfidTag;
+                        rfidInput.classList.remove('border-gray-300');
+                        rfidInput.classList.add('border-emerald-500', 'bg-emerald-50');
+                        setTimeout(() => {
+                            rfidInput.classList.remove('border-emerald-500', 'bg-emerald-50');
+                            rfidInput.classList.add('border-gray-300');
+                        }, 2500);
+                    }
+                });
+        } else {
+            console.error('Laravel Echo not found or RFID input field is missing.');
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const rfidInput = document.getElementById('nomor_kartu');
+        // --- BAGIAN SWEETALERT YANG DIPERBARUI DAN LEBIH AMAN ---
+        const validationErrors = @json($errors->all());
+        const sessionError = @json(session('error'));
 
-            if (rfidInput && window.Echo) {
-                console.log('Listening for RFID registration broadcast...');
-                
-                window.Echo.channel('scan-registrasi')
-                    .listen('.RfidScannedForRegistration', (e) => {
-                        console.log('Card scanned for registration:', e);
-                        
-                        if (e.rfidTag) {
-                            rfidInput.value = e.rfidTag; 
-                            
-                            // Visual feedback
-                            rfidInput.classList.remove('border-gray-300');
-                            rfidInput.classList.add('border-emerald-500', 'bg-emerald-50');
-                            setTimeout(() => {
-                                rfidInput.classList.remove('border-emerald-500', 'bg-emerald-50');
-                                rfidInput.classList.add('border-gray-300');
-                            }, 2500);
-                        }
-                    });
+        if (validationErrors.length > 0 || sessionError) {
+            let errorContent = '';
+
+            if (validationErrors.length > 0) {
+                let errorList = validationErrors.map(error => `<li class="text-left text-gray-700">${error}</li>`).join('');
+                errorContent = `<ul class="list-disc list-inside mt-4">${errorList}</ul>`;
             } else {
-                console.error('Laravel Echo not found or RFID input field is missing.');
+                errorContent = `<p class="text-center text-gray-700 mt-4">${sessionError}</p>`;
             }
-        });
-    </script>
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops... Gagal Menyimpan Data',
+                html: errorContent,
+                confirmButtonColor: '#10B981',
+            });
+        }
+    });
+</script>
+
+    @vite(['resources/js/app.js'])
+
 </body>
 </html>
