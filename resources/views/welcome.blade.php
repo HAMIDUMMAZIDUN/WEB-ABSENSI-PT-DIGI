@@ -51,7 +51,7 @@
 
                     <!-- Anggota 2 -->
                     <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg text-center shadow-md transition-transform transform hover:scale-105">
-                        <img src="{{ asset('images/mutiara.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Mutiara" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
+                        <img src="{{ asset('images/muti.jpg') }}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/EBF4FF/7F9CF5?text=Foto';" alt="Mutiara" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-600 shadow-lg">
                         <h3 class="text-xl font-bold">MUTIARA FATIHA</h3>
                         <p class="text-gray-600 dark:text-gray-400">Frontend Developer</p>
                     </div>
