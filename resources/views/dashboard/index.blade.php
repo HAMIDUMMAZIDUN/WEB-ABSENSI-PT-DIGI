@@ -140,7 +140,7 @@
                                                     data-nik="{{ $item->nik }}"
                                                     data-jabatan="{{ $item->bagian }}"
                                                     data-status="{{ $item->status }}"
-                                                    data-bergabung="{{ \Carbon\Carbon::parse($item->tanggal_bergabung)->isoFormat('D MMMM YYYY') }}"
+                                                    data-bergabung="{{ \Carbon\Carbon::parse($item->tanggal_bergabung)->format('j F Y') }}"
                                                     data-kontak="{{ $item->kontak }}"
                                                     data-alamat="{{ $item->alamat }}"
                                                     data-jam-masuk="{{ $item->absensiHariIni ? \Carbon\Carbon::parse($item->absensiHariIni->jam_masuk)->format('H:i:s') : 'N/A' }}"
