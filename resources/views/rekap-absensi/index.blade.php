@@ -1,9 +1,25 @@
 <x-app-layout>
+    <x-slot name="title">
+        Rekap Absensi Karyawan
+    </x-slot>
+
     {{-- Slot untuk judul halaman yang akan muncul di header layout --}}
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Rekap Absensi Karyawan') }}
         </h2>
+    </x-slot>
+
+    {{-- [BARU] Menambahkan style untuk warna status --}}
+    <x-slot name="styles">
+        <style>
+            .status-H { background-color: #d1fae5; } /* bg-green-100 */
+            .status-T { background-color: #fef3c7; } /* bg-yellow-100 */
+            .status-I { background-color: #dbeafe; } /* bg-blue-100 */
+            .status-S { background-color: #f3f4f6; } /* bg-gray-100 */
+            .status-C { background-color: #ede9fe; } /* bg-purple-100 */
+            .status-A { background-color: #fee2e2; } /* bg-red-100 */
+        </style>
     </x-slot>
 
     <div class="py-12">
@@ -28,14 +44,13 @@
                         <div class="flex items-center text-sm"><span class="w-3 h-3 rounded-full bg-purple-500 mr-2"></span>Cuti</div>
                     </div>
 
-                       {{-- Form Filter Bulan dan Tahun --}}              
+                    {{-- Form Filter Bulan dan Tahun --}}                    
                     <form action="{{ route('rekap.absensi') }}" method="GET" class="mt-6" id="filterForm">
                         <div class="flex flex-wrap items-end gap-4">
                             
                             {{-- Filter Bulan --}}
                             <div>
                                 <label for="bulan" class="block text-sm font-medium text-gray-700">Bulan</label>
-                                {{-- PASTIKAN ADA id="bulan" DI SINI --}}
                                 <select name="bulan" id="bulan" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                     @foreach(['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $bulan)
                                         <option value="{{ $bulan }}" @if($selectedBulan == $bulan) selected @endif>{{ $bulan }}</option>
@@ -46,7 +61,6 @@
                             {{-- Filter Tahun --}}
                             <div>
                                 <label for="tahun" class="block text-sm font-medium text-gray-700">Tahun</label>
-                                {{-- PASTIKAN ADA id="tahun" DI SINI --}}
                                 <select name="tahun" id="tahun" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                     @for ($i = now()->year; $i >= now()->year - 5; $i--)
                                         <option value="{{ $i }}" @if($selectedTahun == $i) selected @endif>{{ $i }}</option>
@@ -78,12 +92,14 @@
                                             <th scope="col" class="sticky left-0 z-10 border-b border-gray-300 bg-gray-50 bg-opacity-75 px-3 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter" rowspan="2">Nama Karyawan</th>
                                             <th scope="col" class="border-b border-gray-300 px-3 py-3.5 text-left text-sm font-semibold text-gray-900" rowspan="2">No Telepon</th>
                                             <th scope="col" class="border-b border-gray-300 px-3 py-3.5 text-left text-sm font-semibold text-gray-900" rowspan="2">Bagian</th>
-                                            @for ($i = 1; $i <= 5; $i++)
+                                            {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                                            @for ($i = 1; $i <= 4; $i++)
                                                 <th scope="col" class="border-b border-gray-300 px-3 py-3.5 text-center text-sm font-semibold text-gray-900" colspan="5">Minggu ke {{ $i }}</th>
                                             @endfor
                                         </tr>
                                         <tr>
-                                            @for ($i = 1; $i <= 5; $i++)
+                                            {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                                            @for ($i = 1; $i <= 4; $i++)
                                                 @for ($j = 1; $j <= 5; $j++)
                                                     <th scope="col" class="border-b border-gray-300 px-3 py-2 text-center text-sm font-semibold text-gray-900">{{ $j }}</th>
                                                 @endfor
@@ -97,9 +113,9 @@
                                             <td class="sticky left-0 z-10 border-b border-gray-200 bg-white bg-opacity-75 px-3 py-4 text-sm font-medium text-gray-900 backdrop-blur backdrop-filter">
                                                 <div class="flex items-center">
                                                     {{-- Foto atau Inisial --}}
-                                                    @if($item->foto && $item->foto !== 'photos/karyawan/default.png')
+                                                    @if($item->foto && Storage::disk('public')->exists($item->foto))
                                                     {{-- JIKA FOTO ADA, tampilkan gambar bulat --}}
-                                                    <img src="{{ asset($item->foto) }}" alt="Foto {{ $item->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
+                                                    <img src="{{ asset('storage/' . $item->foto) }}" alt="Foto {{ $item->nama_karyawan }}" class="w-10 h-10 rounded-full object-cover">
                                                     @else
                                                         {{-- JIKA FOTO TIDAK ADA, tampilkan inisial nama --}}
                                                         <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center">
@@ -111,7 +127,6 @@
 
                                                     {{-- Nama dan Email --}}
                                                     <div class="ml-3">
-                                                        {{-- Menggunakan akses objek '->' --}}
                                                         <div class="font-medium">{{ $item->nama_karyawan }}</div> 
                                                         <div class="text-xs text-gray-500">{{ $item->email }}</div>
                                                     </div>
@@ -120,7 +135,6 @@
 
                                             {{-- KOLOM NO TELEPON --}}
                                             <td class="whitespace-nowrap border-b border-gray-200 px-3 py-4 text-sm text-gray-500">
-                                                {{-- Menggunakan akses objek '->' --}}
                                                 {{ $item->kontak }}
                                             </td>
 
@@ -137,7 +151,6 @@
                                                         'Product'     => 'bg-indigo-100 text-indigo-800',
                                                         'Operations'  => 'bg-teal-100 text-teal-800',
                                                     ];
-                                                    // Menggunakan $item->bagian, bukan $data->bagian
                                                     $currentDeptColorClass = $deptColors[$item->bagian] ?? 'bg-gray-100 text-gray-800';
                                                 @endphp
                                                 {{-- Menampilkan badge dengan warna yang sesuai --}}
@@ -148,34 +161,33 @@
                                             
                                         {{-- KOLOM ABSENSI --}}
                                             @php
-                                                // Menggunakan akses objek '->'
                                                 $absensiKaryawan = $rekapAbsensi[$item->id] ?? [];
                                             @endphp
-                                            @for ($minggu = 1; $minggu <= 5; $minggu++)
-                                            @for ($hari = 1; $hari <= 5; $hari++)
-                                                @php
-                                                    $status = $absensiKaryawan[$minggu][$hari] ?? null;
-                                                    $statusSingkat = '-'; // Default untuk hari kosong adalah strip (-)
-                                                    $statusClass = '';
-                                                    
-                                                    if ($status) {
-                                                        $singkatan = strtoupper(substr($status, 0, 1));
+                                            {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                                            @for ($minggu = 1; $minggu <= 4; $minggu++)
+                                                @for ($hari = 1; $hari <= 5; $hari++)
+                                                    @php
+                                                        $status = $absensiKaryawan[$minggu][$hari] ?? '-';
+                                                        $statusSingkat = '-';
+                                                        $statusClass = 'status-A'; // Default ke Alpha/Kosong
                                                         
-                                                        // Jika statusnya Alpha, tampilkan strip. Jika bukan, tampilkan singkatannya.
-                                                        $statusSingkat = ($singkatan === 'A') ? '-' : $singkatan;
-                                                        
-                                                        $statusClass = 'status-' . $singkatan;
-                                                    }
-                                                @endphp
-                                                <td class="text-center {{ $statusClass }}">
-                                                    {{ $statusSingkat }}
-                                                </td>
+                                                        if ($status !== '-') {
+                                                            $singkatan = strtoupper(substr($status, 0, 1));
+                                                            $statusSingkat = $singkatan;
+                                                            $statusClass = 'status-' . $singkatan;
+                                                        }
+                                                    @endphp
+                                                    {{-- [DIUBAH] Menambahkan class untuk pewarnaan --}}
+                                                    <td class="border-b border-gray-200 py-4 text-center text-sm font-semibold {{ $statusClass }}">
+                                                        {{ $statusSingkat }}
+                                                    </td>
+                                                @endfor
                                             @endfor
-                                        @endfor
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="28" class="border-b border-gray-200 px-3 py-10 text-center text-sm text-gray-500">
+                                            {{-- [DIUBAH] Colspan disesuaikan --}}
+                                            <td colspan="23" class="border-b border-gray-200 px-3 py-10 text-center text-sm text-gray-500">
                                                 Tidak ada data karyawan ditemukan.
                                             </td>
                                         </tr>
@@ -201,35 +213,17 @@
         const bulanSelect = document.getElementById('bulan');
         const tahunSelect = document.getElementById('tahun');
 
+        function submitForm() {
+            // Menghindari submit ganda jika form sudah disubmit
+            if (filterForm.dataset.submitted) return;
+            filterForm.dataset.submitted = 'true';
+            filterForm.submit();
+        }
+
         if (filterForm && bulanSelect && tahunSelect) {
-            bulanSelect.addEventListener('change', function() {
-                filterForm.submit();
-            });
-
-            tahunSelect.addEventListener('change', function() {
-                filterForm.submit();
-            });
+            bulanSelect.addEventListener('change', submitForm);
+            tahunSelect.addEventListener('change', submitForm);
         }
     });
-    
-    document.addEventListener('DOMContentLoaded', function() {
-        const filterForm = document.getElementById('filterForm');
-        const bulanSelect = document.getElementById('bulan');
-        const tahunSelect = document.getElementById('tahun');
-
-        // Pastikan elemen-elemennya ada sebelum menambahkan event listener
-        if (bulanSelect) {
-            bulanSelect.addEventListener('change', function() {
-                filterForm.submit();
-            });
-        }
-
-        if (tahunSelect) {
-            tahunSelect.addEventListener('change', function() {
-                filterForm.submit();
-            });
-        }
-    });
-</script>
+    </script>
 </x-app-layout>
-

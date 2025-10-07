@@ -14,20 +14,15 @@
 
         <style>
             .bg-auth-image {
-                background-image: url('{{ asset('images/loginptdigitekno.png') }}');
+                background-image: url('{{ $backgroundUrl }}');
                 background-size: cover;
                 background-position: center;
             }
         </style>
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        {{-- Kontainer utama dengan gambar background dan overlay gelap agar form lebih terbaca --}}
         <div class="bg-auth-image min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 relative">
-            
-            {{-- Lapisan overlay gelap (opsional, tapi disarankan) --}}
             <div class="absolute inset-0 bg-black opacity-40"></div>
-            
-            {{-- Konten (form login Anda) akan ditampilkan di sini --}}
             <div class="relative z-10 w-full sm:max-w-md">
                 {{ $slot }}
             </div>

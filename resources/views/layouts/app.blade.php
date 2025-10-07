@@ -5,29 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'PT.DIGI TEKNO INDONESIA') }}</title>
+    <title>{{ $title ?? config('app.name', 'Laravel') }}</title>
 
-    <!-- Fonts & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
     
-    <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
     
     <style>
-        /* Menambahkan transisi yang mulus untuk sidebar */
         .sidebar { transition: transform 0.3s ease-in-out; }
     </style>
 
     <script>
-        // Konfigurasi Tailwind & Dark Mode
         tailwind.config = {
             darkMode: 'class', 
             theme: {
@@ -38,7 +33,6 @@
         };
 
         ;(function() {
-            // Kode ini sudah aman karena menggunakan null-safe operator (?->)
             const theme = localStorage.getItem('theme') || '{{ Auth::user()?->settings['theme'] ?? 'light' }}';
             if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
@@ -57,7 +51,9 @@
             :class="{'translate-x-0 shadow-lg': sidebarOpen, '-translate-x-full': !sidebarOpen}"
         >
             <div class="px-4 py-2 mb-8">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">PT.DIGI TEKNO INDONESIA</h1>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                    {{ Auth::user()?->settings['company_name'] ?? 'PT.DIGI TEKNO INDONESIA' }}
+                </h1>
             </div>
             <nav class="flex-grow space-y-2">
                 <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-3 rounded-xl {{ request()->routeIs('dashboard') ? 'bg-green-500 text-white shadow-lg' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700' }}">
@@ -97,12 +93,9 @@
         </aside>
         @endauth
 
-        <!-- Main Content Area -->
         <div class="flex-1 flex flex-col">
-            <!-- Header -->
             <header class="flex-shrink-0 flex items-center justify-between p-4 sm:p-6 border-b dark:border-gray-700">
                 <div class="flex items-center gap-4">
-                    <!-- Hamburger Button -->
                     @auth
                     <button 
                         @mouseenter="sidebarOpen = true"
@@ -112,13 +105,11 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
                     @endauth
-                    <!-- Header Slot for Page Titles -->
                     @if (isset($header))
                         {{ $header }}
                     @endif
                 </div>
                 
-                <!-- Right-side header (Profile, Notif, etc.) -->
                 @auth
                 <div class="flex items-center space-x-4">
                     <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
@@ -142,14 +133,12 @@
                     </a>
                 </div>
                 @else
-                <!-- Tombol untuk Pengunjung (Guest) -->
                 <div class="flex items-center space-x-4">
                     <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Log in</a>
                 </div>
                 @endauth
             </header>
 
-            <!-- Page Content -->
             <main class="flex-1 p-4 sm:p-6 lg:p-10 overflow-y-auto">
                 {{ $slot }}
             </main>
@@ -159,4 +148,3 @@
     @stack('scripts')
 </body>
 </html>
-

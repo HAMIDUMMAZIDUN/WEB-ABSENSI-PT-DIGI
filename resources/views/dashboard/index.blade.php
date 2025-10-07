@@ -1,4 +1,8 @@
 <x-app-layout>
+    <x-slot name="title">
+        Dashboard
+    </x-slot>
+
     {{-- Variabel warna departemen --}}
     @php
     $deptColors = [

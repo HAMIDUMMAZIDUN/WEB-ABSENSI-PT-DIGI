@@ -8,13 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
     /**
-     * Menampilkan form profil pengguna.
+     * Menampilkan form edit profil.
      */
     public function edit(Request $request): View
     {
@@ -57,6 +58,23 @@ class ProfileController extends Controller
     }
 
     /**
+     * Memperbarui kata sandi pengguna.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validateWithBag('updatePassword', [
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', Password::defaults(), 'confirmed'],
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return back()->with('status', 'password-updated');
+    }
+
+    /**
      * Menghapus akun pengguna.
      */
     public function destroy(Request $request): RedirectResponse
@@ -80,3 +98,4 @@ class ProfileController extends Controller
         return Redirect::to('/');
     }
 }
+

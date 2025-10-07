@@ -1,4 +1,8 @@
 <x-app-layout>
+    <x-slot name="title">
+        Keterangan Kehadiran
+    </x-slot>
+
     <div class="space-y-8">
         {{-- Header Halaman --}}
         <div>

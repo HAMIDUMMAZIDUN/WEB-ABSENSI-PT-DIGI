@@ -35,12 +35,12 @@ Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name
 Route::middleware('guest')->name('password.')->group(function () {
     // ... (kode rute lupa password Anda tetap di sini)
     Route::get('/auth.forgot-password', [PasswordResetLinkController::class, 'create'])
-                ->middleware('guest')
-                ->name('password.request');
+             ->middleware('guest')
+             ->name('password.request');
 
     Route::post('/auth.forgot-password', [PasswordResetLinkController::class, 'store'])
-                ->middleware('guest')
-                ->name('password.email');
+             ->middleware('guest')
+             ->name('password.email');
 });
 
 
@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::put('password', [ProfileController::class, 'updatePassword'])->name('password.update');
     
     // RUTE DASHBOARD   
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -77,3 +78,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
+

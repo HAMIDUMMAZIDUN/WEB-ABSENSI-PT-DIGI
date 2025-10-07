@@ -1,4 +1,8 @@
 <x-app-layout>
+    <x-slot name="title">
+        Karyawan Management
+    </x-slot>
+
     {{-- Header Halaman --}}
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4">

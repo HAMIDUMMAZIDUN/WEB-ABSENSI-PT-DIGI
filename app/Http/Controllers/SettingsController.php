@@ -2,57 +2,64 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class SettingsController extends Controller
 {
-    /**
-     * Menampilkan halaman pengaturan.
-     * Method ini mengambil data pengaturan dari user yang sedang login
-     * dan menampilkannya di view 'settings.show'.
-     */
     public function show()
     {
         $user = Auth::user();
-
-        // Ambil pengaturan yang sudah ada dari database.
-        // Jika belum ada, gunakan nilai default.
-        // Ini membutuhkan $casts di Model User (lihat di bawah).
-        $settings = $user->settings ?? [
-            'theme' => 'light',
-            'language' => 'id',
-            'notification_volume' => 80, // Contoh data tambahan
-        ];
-
-        // Kirim data settings ke view
+        $userSettings = $user->settings ?? [];
+        $admin = User::find(1);
+        $globalSettings = $admin ? $admin->settings : [];
+        $settings = array_merge($globalSettings, $userSettings);
         return view('settings.index', compact('settings'));
     }
 
-    /**
-     * Memperbarui pengaturan pengguna.
-     * Method ini akan memvalidasi data yang dikirim dari form,
-     * lalu menyimpannya ke database.
-     */
     public function update(Request $request)
     {
-        // Validasi input dari form
-        $validated = $request->validate([
+        $validatedData = $request->validate([
             'theme' => ['required', Rule::in(['light', 'dark'])],
-            'language' => ['required', Rule::in(['id', 'en'])],
-            // 'notification_volume' => ['required', 'numeric', 'min:0', 'max:100'],
+            'company_name' => ['required', 'string', 'max:50000'],
+            'company_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:50000'],
+            'login_background' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:50000'],
         ]);
 
-        // Ambil user yang sedang login
-        $user = Auth::user();
+        $admin = User::find(1);
+        if (!$admin) {
+            return back()->withErrors('Admin user with ID 1 not found.');
+        }
 
-        // Simpan data yang sudah divalidasi ke kolom 'settings'
-        $user->settings = $validated;
-        $user->save();
+        $currentSettings = $admin->settings ?? [];
 
-        // Redirect kembali ke halaman pengaturan dengan pesan sukses
-        return redirect()->route('settings.index')->with('status', 'Pengaturan berhasil diperbarui!');
+        if ($request->hasFile('company_logo')) {
+            if (isset($currentSettings['company_logo'])) {
+                Storage::disk('public')->delete($currentSettings['company_logo']);
+            }
+            $validatedData['company_logo'] = $request->file('company_logo')->store('settings', 'public');
+        }
+
+        if ($request->hasFile('login_background')) {
+            if (isset($currentSettings['login_background'])) {
+                Storage::disk('public')->delete($currentSettings['login_background']);
+            }
+            $validatedData['login_background'] = $request->file('login_background')->store('settings', 'public');
+        }
+
+        $loggedInUser = Auth::user();
+        $loggedInUser->settings = array_merge($loggedInUser->settings ?? [], ['theme' => $validatedData['theme']]);
+        $loggedInUser->save();
+
+        $admin->settings = array_merge($currentSettings, $validatedData);
+        $admin->save();
+
+        Cache::forget('global_settings');
+
+        return redirect()->route('settings.show')->with('status', 'Pengaturan berhasil diperbarui!');
     }
 }

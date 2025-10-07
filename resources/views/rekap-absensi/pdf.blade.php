@@ -36,9 +36,6 @@
         <p><strong>Tanggal Cetak:</strong> {{ $tanggalCetak }}</p>
     </div>
     
-    {{-- ====================================================== --}}
-    {{-- [BARU] Tabel Keterangan Warna --}}
-    {{-- ====================================================== --}}
     <h4>Keterangan:</h4>
     <table class="legend-table">
         <tr>
@@ -58,22 +55,22 @@
             <td>Alpha / Kosong</td>
         </tr>
     </table>
-    {{-- ====================================================== --}}
-
 
     <table>
         <thead>
             <tr>
-                <th rowspan="2" style="width: 15%;">Nama Karyawan</th>
-                <th rowspan="2" style="width: 10%;">Bagian</th>
-                @for ($i = 1; $i <= 5; $i++)
+                <th rowspan="2" style="width: 20%;">Nama Karyawan</th>
+                <th rowspan="2" style="width: 15%;">Bagian</th>
+                {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                @for ($i = 1; $i <= 4; $i++)
                     <th colspan="5" class="text-center">Minggu ke {{ $i }}</th>
                 @endfor
             </tr>
             <tr>
-                @for ($i = 1; $i <= 5; $i++)
+                {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                @for ($i = 1; $i <= 4; $i++)
                     @for ($j = 1; $j <= 5; $j++)
-                        <th class="text-center">{{ $j }}</th>
+                        <th class="text-center" style="width: 3%;">{{ $j }}</th>
                     @endfor
                 @endfor
             </tr>
@@ -90,19 +87,18 @@
                     @php
                         $absensiKaryawan = $rekapAbsensi[$item->id] ?? [];
                     @endphp
-                    @for ($minggu = 1; $minggu <= 5; $minggu++)
+                    {{-- [DIUBAH] Loop hanya sampai 4 minggu --}}
+                    @for ($minggu = 1; $minggu <= 4; $minggu++)
                         @for ($hari = 1; $hari <= 5; $hari++)
                             @php
-                                $status = $absensiKaryawan[$minggu][$hari] ?? '-'; // Default is now '-'
+                                $status = $absensiKaryawan[$minggu][$hari] ?? '-';
                                 $statusSingkat = '-';
-                                $statusClass = '';
+                                $statusClass = 'status-A'; // Default ke Alpha
                                 
                                 if ($status !== '-') {
                                     $singkatan = strtoupper(substr($status, 0, 1));
                                     $statusSingkat = $singkatan;
                                     $statusClass = 'status-' . $singkatan;
-                                } else {
-                                    $statusClass = 'status-A'; // Use Alpha style for '-'
                                 }
                             @endphp
                             <td class="text-center {{ $statusClass }}">
@@ -113,7 +109,8 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="27" class="text-center">Tidak ada data karyawan ditemukan.</td>
+                    {{-- [DIUBAH] Colspan disesuaikan --}}
+                    <td colspan="22" class="text-center">Tidak ada data karyawan ditemukan.</td>
                 </tr>
             @endforelse
         </tbody>

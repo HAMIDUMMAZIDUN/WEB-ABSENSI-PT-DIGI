@@ -77,7 +77,8 @@ class AbsensiController extends Controller
                         }
                     }
 
-                    if ($minggu <= 5 && $hari <= 5) {
+                    // Hanya proses data untuk 4 minggu pertama
+                    if ($minggu <= 4 && $hari <= 5) {
                         $rekapAbsensi[$item->id][$minggu][$hari] = $status;
                     }
                 }
@@ -157,7 +158,6 @@ class AbsensiController extends Controller
 
     public function downloadPDF(Request $request)
     {
-        // ... (Kode untuk download PDF tidak diubah) ...
         $searchQuery = $request->input('search');
         $selectedBulanName = $request->input('bulan', Carbon::now()->isoFormat('MMMM'));
         $selectedTahun = $request->input('tahun', Carbon::now()->year);
@@ -201,7 +201,7 @@ class AbsensiController extends Controller
                         $jamMasuk = Carbon::parse($absensiHariIni->jam_masuk);
                         $status = $jamMasuk->gt($jamMasukStandar) ? 'Terlambat' : 'Hadir';
                     }
-                    if ($minggu <= 5 && $hari <= 5) {
+                    if ($minggu <= 4 && $hari <= 5) {
                         $rekapAbsensi[$item->id][$minggu][$hari] = $status;
                     }
                 }
@@ -218,4 +218,3 @@ class AbsensiController extends Controller
         return $pdf->download("rekap-absensi-{$selectedBulanName}-{$selectedTahun}.pdf");
     }
 }
-
