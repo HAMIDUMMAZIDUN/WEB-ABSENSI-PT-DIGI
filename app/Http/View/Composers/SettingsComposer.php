@@ -14,10 +14,14 @@ class SettingsComposer
      */
     public function compose(View $view): void
     {
-        $globalSettings = Cache::remember('global_settings', now()->addHour(), function () {
-            $admin = User::find(1);
-            return $admin ? ($admin->settings ?? []) : [];
-        });
+        try {
+            $globalSettings = Cache::remember('global_settings', now()->addHour(), function () {
+                $admin = User::find(1);
+                return $admin ? ($admin->settings ?? []) : [];
+            });
+        } catch (\Throwable $e) {
+            $globalSettings = [];
+        }
 
         $logoPath = $globalSettings['company_logo'] ?? null;
         $logoUrl = $logoPath
