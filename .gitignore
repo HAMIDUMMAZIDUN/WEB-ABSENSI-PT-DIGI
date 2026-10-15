@@ -13,12 +13,14 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# /public/build  # Re-enabled: tracked for Vercel deployment
 /public/hot
 /public/storage
 /storage/*.key
 /storage/pail
-/vendor
+# /vendor  # Re-enabled: tracked for Vercel deployment
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+.vercel
