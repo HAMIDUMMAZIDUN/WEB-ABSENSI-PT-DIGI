@@ -45,4 +45,24 @@ if (!getenv('SESSION_DRIVER')) {
     $_SERVER['SESSION_DRIVER'] = 'cookie';
 }
 
+// Database configuration for Serverless:
+// If no cloud DB_HOST is configured, automatically use the bundled SQLite database in /tmp
+$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? ($_SERVER['DB_HOST'] ?? null));
+$dbConn = getenv('DB_CONNECTION') ?: ($_ENV['DB_CONNECTION'] ?? ($_SERVER['DB_CONNECTION'] ?? null));
+
+if (!$dbHost || $dbHost === '127.0.0.1' || $dbHost === 'localhost' || $dbConn === 'sqlite') {
+    $sourceSqlite = __DIR__ . '/../database/database.sqlite';
+    $targetSqlite = '/tmp/database.sqlite';
+    if (!file_exists($targetSqlite) && file_exists($sourceSqlite)) {
+        @copy($sourceSqlite, $targetSqlite);
+    }
+    putenv('DB_CONNECTION=sqlite');
+    $_ENV['DB_CONNECTION'] = 'sqlite';
+    $_SERVER['DB_CONNECTION'] = 'sqlite';
+
+    putenv("DB_DATABASE={$targetSqlite}");
+    $_ENV['DB_DATABASE'] = $targetSqlite;
+    $_SERVER['DB_DATABASE'] = $targetSqlite;
+}
+
 require __DIR__ . '/../public/index.php';
