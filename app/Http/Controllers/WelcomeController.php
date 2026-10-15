@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class welcomeController extends Controller
+class WelcomeController extends Controller
 {
     /**
      * Menampilkan halaman informasi kelompok.

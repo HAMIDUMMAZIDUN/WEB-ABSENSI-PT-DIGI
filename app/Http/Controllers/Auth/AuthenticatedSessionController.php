@@ -23,10 +23,14 @@ class AuthenticatedSessionController extends Controller
     {
         // 1. Ambil pengaturan global dari cache. Jika tidak ada, ambil dari DB lalu simpan ke cache.
         //    Ini terhubung dengan `Cache::forget('global_settings')` di SettingsController Anda.
-        $globalSettings = Cache::rememberForever('global_settings', function () {
-            $admin = User::find(1); // Mengambil pengaturan dari user admin (ID=1)
-            return $admin ? $admin->settings : []; // Jika admin tidak ada, kembalikan array kosong
-        });
+        try {
+            $globalSettings = Cache::rememberForever('global_settings', function () {
+                $admin = User::find(1); // Mengambil pengaturan dari user admin (ID=1)
+                return $admin ? $admin->settings : []; // Jika admin tidak ada, kembalikan array kosong
+            });
+        } catch (\Throwable $e) {
+            $globalSettings = [];
+        }
 
         // 2. Tentukan nama perusahaan dari pengaturan, berikan nilai default jika belum diatur.
         $companyName = $globalSettings['company_name'] ?? 'Nama Perusahaan Anda';
