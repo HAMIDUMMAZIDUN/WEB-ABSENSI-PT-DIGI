@@ -17,8 +17,12 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (!env('ALLOW_REGISTRATION', true)) {
+            return redirect()->route('login')->with('error', 'Pendaftaran akun publik saat ini dinonaktifkan demi keamanan.');
+        }
+
         return view('auth.register');
     }
 
@@ -29,15 +33,24 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (!env('ALLOW_REGISTRATION', true)) {
+            return redirect()->route('login')->with('error', 'Pendaftaran akun publik saat ini dinonaktifkan demi keamanan.');
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $baseUsername = \Illuminate\Support\Str::slug($request->name, '');
+        $username = $baseUsername . '_' . rand(1000, 9999);
+
         $user = User::create([
             'name' => $request->name,
+            'username' => $username,
             'email' => $request->email,
+            'role' => 'karyawan', // Akun publik baru selalu berstatus karyawan
             'password' => Hash::make($request->password),
         ]);
 

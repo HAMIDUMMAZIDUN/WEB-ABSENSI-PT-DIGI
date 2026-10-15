@@ -21,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('layouts.guest', GlobalSettingsComposer::class);
+        View::composer(['layouts.guest', 'auth.*'], GlobalSettingsComposer::class);
     }
 }

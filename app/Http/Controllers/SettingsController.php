@@ -14,15 +14,24 @@ class SettingsController extends Controller
     public function show()
     {
         $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
+            return redirect()->route('dashboard')->with('error', 'Akses ditolak. Pengaturan hanya dapat diakses oleh Administrator.');
+        }
+
         $userSettings = $user->settings ?? [];
         $admin = User::find(1);
-        $globalSettings = $admin ? $admin->settings : [];
+        $globalSettings = ($admin && $admin->settings) ? $admin->settings : [];
         $settings = array_merge($globalSettings, $userSettings);
         return view('settings.index', compact('settings'));
     }
 
     public function update(Request $request)
     {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
+            return redirect()->route('dashboard')->with('error', 'Akses ditolak. Pengaturan hanya dapat diubah oleh Administrator.');
+        }
+
         $validatedData = $request->validate([
             'theme' => ['required', Rule::in(['light', 'dark'])],
             'company_name' => ['required', 'string', 'max:50000'],
@@ -52,10 +61,10 @@ class SettingsController extends Controller
         }
 
         $loggedInUser = Auth::user();
-        $loggedInUser->settings = array_merge($loggedInUser->settings ?? [], ['theme' => $validatedData['theme']]);
+        $loggedInUser->settings = array_merge((array)($loggedInUser->settings ?? []), ['theme' => $validatedData['theme']]);
         $loggedInUser->save();
 
-        $admin->settings = array_merge($currentSettings, $validatedData);
+        $admin->settings = array_merge((array)$currentSettings, (array)$validatedData);
         $admin->save();
 
         Cache::forget('global_settings');

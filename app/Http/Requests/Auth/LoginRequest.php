@@ -27,7 +27,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string'], 
+            'username' => ['required_without:email', 'string', 'nullable'],
+            'email' => ['required_without:username', 'string', 'nullable'],
             'password' => ['required', 'string'],
         ];
     }
@@ -41,8 +42,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // Menggunakan 'username' untuk proses otentikasi
-        if (! Auth::attempt($this->only('username', 'password'), $this->boolean('remember'))) {
+        // Mendukung login menggunakan username maupun alamat email
+        $loginInput = $this->input('username') ?? $this->input('email');
+        $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $credentials = [
+            $field => $loginInput,
+            'password' => $this->input('password'),
+        ];
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

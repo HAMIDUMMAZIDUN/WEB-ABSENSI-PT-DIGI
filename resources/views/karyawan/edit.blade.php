@@ -1,105 +1,150 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Edit Data Karyawan
-        </h2>
-    </x-slot>
+    <x-slot name="title">Edit Data Karyawan</x-slot>
+    <x-slot name="header">Edit Data Karyawan</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-                    <form method="POST" action="{{ route('karyawan.update', $karyawan->id) }}" enctype="multipart/form-data">
-                        @csrf
-                        @method('PUT')
+    <div class="surface max-w-4xl mx-auto p-6 sm:p-8">
 
-                        <div class="flex items-center space-x-6 mb-8">
-                            <img id="photo-preview" 
-                                 src="{{ $karyawan->foto ? asset($karyawan->foto) : 'https://via.placeholder.com/96/E5E7EB/4B5563?text=Foto' }}" 
-                                 alt="Preview Foto" 
-                                 class="w-24 h-24 rounded-full object-cover bg-gray-200">
-                            <div>
-                                <label for="photo" class="block text-sm font-medium text-gray-700">Ganti Foto Profil</label>
-                                <input type="file" name="photo" id="photo" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" onchange="previewImage(event)">
-                                <p class="text-xs text-gray-500 mt-1">JPG, PNG, atau GIF. Maksimal 2MB.</p>
-                                @error('photo') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label for="nama_karyawan" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
-                                <input type="text" name="nama_karyawan" id="nama_karyawan" value="{{ old('nama_karyawan', $karyawan->nama_karyawan) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                @error('nama_karyawan') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                            <div>
-                                <label for="email" class="block text-sm font-medium text-gray-700">Alamat Email</label>
-                                <input type="email" name="email" id="email" value="{{ old('email', $karyawan->email) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                @error('email') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                            <div>
-                                <label for="nik" class="block text-sm font-medium text-gray-700">NIK</label>
-                                <input type="text" name="nik" id="nik" value="{{ old('nik', $karyawan->nik) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                @error('nik') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                            <div>
-                                <label for="kontak" class="block text-sm font-medium text-gray-700">Nomor Handphone</label>
-                                <input type="tel" name="kontak" id="kontak" value="{{ old('kontak', $karyawan->kontak) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                @error('kontak') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                             <div>
-                                <label for="bagian" class="block text-sm font-medium text-gray-700">Bagian</label>
-                                <select name="bagian" id="bagian" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                    <option value="Engineering" {{ old('bagian', $karyawan->bagian) == 'Engineering' ? 'selected' : '' }}>Engineering</option>
-                                    <option value="Marketing" {{ old('bagian', $karyawan->bagian) == 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                                    <option value="Finance" {{ old('bagian', $karyawan->bagian) == 'Finance' ? 'selected' : '' }}>Finance</option>
-                                    <option value="Product" {{ old('bagian', $karyawan->bagian) == 'Product' ? 'selected' : '' }}>Product</option>
-                                </select>
-                                @error('bagian') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                            <div>
-                                <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
-                                <input type="text" name="role" id="role" value="{{ old('role', $karyawan->role) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
-                                @error('role') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                            <div>
-                                <label for="tanggal_bergabung" class="block text-sm font-medium text-gray-700">Tanggal Bergabung</label>
-                                <input type="text" name="tanggal_bergabung" id="tanggal_bergabung" value="{{ old('tanggal_bergabung', \Carbon\Carbon::parse($karyawan->tanggal_bergabung)->format('d/m/Y')) }}" placeholder="DD/MM/YYYY" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required>
-                                @error('tanggal_bergabung') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
-                        </div>
-
-                        <div class="mt-6">
-                            <label for="alamat" class="block text-sm font-medium text-gray-700">Alamat</label>
-                            <textarea name="alamat" id="alamat" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>{{ old('alamat', $karyawan->alamat) }}</textarea>
-                            @error('alamat') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                        </div>
-
-                        <div class="flex items-center justify-end mt-6 space-x-4">
-                            <a href="{{ route('karyawan.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
-                                Batal
-                            </a>
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                                Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">Edit: {{ $karyawan->nama_karyawan }}</h1>
+                <p style="color:var(--text-muted);margin-top:.25rem;font-size:.875rem">Perbarui data karyawan di bawah ini.</p>
+            </div>
+            <div class="flex gap-3">
+                <a href="{{ route('karyawan.index') }}"
+                   style="padding:.5rem 1.25rem;border-radius:.5rem;border:1px solid var(--border-color);color:var(--text-secondary);font-weight:600;font-size:.875rem;text-decoration:none;background:var(--bg-surface)">
+                    Batal
+                </a>
+                <button type="submit" form="editForm"
+                        style="padding:.5rem 1.5rem;border-radius:.5rem;background:#10b981;color:#fff;font-weight:600;font-size:.875rem;border:none;cursor:pointer">
+                    Simpan Perubahan
+                </button>
             </div>
         </div>
+
+        <form id="editForm" method="POST" action="{{ route('karyawan.update', $karyawan->id) }}" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+
+            {{-- Foto --}}
+            <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem">
+                <img id="photo-preview"
+                     src="{{ $karyawan->foto ? asset($karyawan->foto) : asset('images/default_avatar.png') }}"
+                     alt="Preview"
+                     style="width:5rem;height:5rem;border-radius:9999px;object-fit:cover;border:2px solid var(--border-color)">
+                <div>
+                    <label for="photo" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-primary);margin-bottom:.25rem">Ganti Foto Profil</label>
+                    <input type="file" name="photo" id="photo"
+                           accept="image/png,image/jpeg,image/gif"
+                           onchange="previewImage(event)"
+                           style="font-size:.875rem;color:var(--text-secondary)">
+                    <p style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">JPG, PNG, atau GIF. Maksimal 2MB.</p>
+                    @error('photo')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            {{-- Informasi Pribadi --}}
+            <fieldset style="margin-bottom:2rem">
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Informasi Pribadi
+                </legend>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+                    @foreach([
+                        ['nama_karyawan','text','Nama Lengkap',$karyawan->nama_karyawan],
+                        ['email','email','Alamat Email',$karyawan->email],
+                        ['nik','text','NIK',$karyawan->nik],
+                        ['kontak','tel','Nomor Handphone',$karyawan->kontak],
+                    ] as [$field,$type,$label,$val])
+                    <div>
+                        <label for="{{ $field }}" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">{{ $label }}</label>
+                        <input type="{{ $type }}" id="{{ $field }}" name="{{ $field }}"
+                               value="{{ old($field, $val) }}" required
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error($field)<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            {{-- Informasi Pekerjaan --}}
+            <fieldset style="margin-bottom:2rem">
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Informasi Pekerjaan
+                </legend>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+                    {{-- Bagian --}}
+                    <div>
+                        <label for="bagian" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Bagian</label>
+                        <select id="bagian" name="bagian" required
+                                style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                                onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                            @foreach(['Engineering','Marketing','Finance','Product'] as $b)
+                                <option value="{{ $b }}" {{ old('bagian', $karyawan->bagian) == $b ? 'selected' : '' }}>{{ $b }}</option>
+                            @endforeach
+                        </select>
+                        @error('bagian')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Role --}}
+                    <div>
+                        <label for="role" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Role / Jabatan</label>
+                        <input type="text" id="role" name="role"
+                               value="{{ old('role', $karyawan->role) }}" required
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error('role')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Tanggal Bergabung --}}
+                    <div>
+                        <label for="tanggal_bergabung" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Tanggal Bergabung</label>
+                        <input type="date" id="tanggal_bergabung" name="tanggal_bergabung"
+                               value="{{ old('tanggal_bergabung', \Carbon\Carbon::parse($karyawan->tanggal_bergabung)->format('Y-m-d')) }}"
+                               required
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error('tanggal_bergabung')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </fieldset>
+
+            {{-- Alamat --}}
+            <fieldset>
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Alamat Lengkap
+                </legend>
+                <div>
+                    <label for="alamat" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Alamat</label>
+                    <textarea id="alamat" name="alamat" rows="4" required
+                              style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none;resize:vertical"
+                              onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">{{ old('alamat', $karyawan->alamat) }}</textarea>
+                    @error('alamat')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                </div>
+            </fieldset>
+
+        </form>
     </div>
+
+    @push('scripts')
     <script>
         function previewImage(event) {
             const reader = new FileReader();
-            reader.onload = function(){
-                const output = document.getElementById('photo-preview');
-                output.src = reader.result;
-            };
+            reader.onload = () => document.getElementById('photo-preview').src = reader.result;
             reader.readAsDataURL(event.target.files[0]);
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const validationErrors = @json($errors->all());
+            const sessionError     = @json(session('error'));
+            if (validationErrors.length > 0 || sessionError) {
+                let html = validationErrors.length > 0
+                    ? '<ul style="text-align:left;padding-left:1rem;margin-top:.5rem">' + validationErrors.map(e => `<li>${e}</li>`).join('') + '</ul>'
+                    : `<p>${sessionError}</p>`;
+                Swal.fire({ icon:'error', title:'Gagal Menyimpan', html, confirmButtonColor:'#10b981' });
+            }
+        });
     </script>
+    @endpush
 </x-app-layout>

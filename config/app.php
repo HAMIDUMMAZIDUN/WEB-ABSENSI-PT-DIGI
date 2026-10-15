@@ -56,6 +56,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'demo_mode' => (bool) env('DEMO_MODE', false),
+
+    'protect_admin' => (bool) env('PROTECT_ADMIN_ACCOUNT', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

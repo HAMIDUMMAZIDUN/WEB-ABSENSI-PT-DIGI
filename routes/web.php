@@ -56,24 +56,33 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // RUTE DASHBOARD   
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // RUTE KARYAWAN
-    Route::resource('karyawan', KaryawanController::class);
+    // RUTE KARYAWAN (Daftar karyawan dapat dilihat oleh seluruh pengguna terotentikasi)
+    Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
 
     // RUTE REKAP ABSENSI
     Route::get('/rekap-absensi', [AbsensiController::class, 'index'])->name('rekap.absensi');
     Route::get('/rekap-absensi/pdf', [AbsensiController::class, 'downloadPDF'])->name('rekap.absensi.pdf');
 
-    // RUTE UNTUK HALAMAN SCAN (SEBELUMNYA DI SINI, SEKARANG SUDAH DIPINDAHKAN KE ATAS)
-    // Route::get('/kehadiran-scan', [KaryawanController::class, 'showScanPage'])->name('kehadiran.scan.show');
-
     Route::get('/keterangan-kehadiran', [KeteranganKehadiranController::class, 'index'])->name('keterangan.kehadiran');
     Route::get('/keterangan-kehadiran/pdf', [KeteranganKehadiranController::class, 'downloadPDF'])->name('keterangan.kehadiran.pdf');
-    //Rute untuk Setting
-    Route::get('/settings', [SettingsController::class, 'show'])->name('settings.index');
 
-    Route::prefix('pengaturan')->name('settings.')->group(function () {
-        Route::get('/', [SettingsController::class, 'show'])->name('show');
-        Route::put('/update', [SettingsController::class, 'update'])->name('update');
+    // ========================================================================
+    // RUTE KHUSUS ADMINISTRATOR (MUTASI DATA KARYAWAN & PENGATURAN GLOBAL)
+    // ========================================================================
+    Route::middleware('admin')->group(function () {
+        // Aksi Tambah, Edit, Simpan, dan Hapus Karyawan
+        Route::get('/karyawan/create', [KaryawanController::class, 'create'])->name('karyawan.create');
+        Route::post('/karyawan', [KaryawanController::class, 'store'])->name('karyawan.store');
+        Route::get('/karyawan/{karyawan}/edit', [KaryawanController::class, 'edit'])->name('karyawan.edit');
+        Route::put('/karyawan/{karyawan}', [KaryawanController::class, 'update'])->name('karyawan.update');
+        Route::delete('/karyawan/{karyawan}', [KaryawanController::class, 'destroy'])->name('karyawan.destroy');
+
+        // Pengaturan Sistem
+        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.index');
+        Route::prefix('pengaturan')->name('settings.')->group(function () {
+            Route::get('/', [SettingsController::class, 'show'])->name('show');
+            Route::put('/update', [SettingsController::class, 'update'])->name('update');
+        });
     });
 });
 

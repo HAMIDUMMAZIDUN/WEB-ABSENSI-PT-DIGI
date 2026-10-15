@@ -42,12 +42,14 @@
 
         {{-- Konten Utama (Tombol Tambah & Tabel) --}}
         <div class="p-4 sm:p-6">
+            @if(Auth::user()?->isAdmin())
             <div class="flex justify-end mb-4">
                 <a href="{{ route('karyawan.create') }}" class="flex items-center px-6 py-3 space-x-2 font-semibold text-white bg-emerald-600 rounded-lg shadow-md hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                     <span>Tambah Data</span>
                 </a>
             </div>
+            @endif
 
             <div id="karyawan-data-container" class="overflow-x-auto">
                 <div id="loading-indicator" style="display: none;" class="text-center p-8">
@@ -79,8 +81,16 @@
                     icon: 'success',
                     title: 'Berhasil!',
                     text: '{{ session('success') }}',
-                    timer: 2500, // Alert akan hilang setelah 2.5 detik
+                    timer: 2500,
                     showConfirmButton: false
+                });
+            @endif
+            @if(session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: '{{ session('error') }}',
+                    confirmButtonColor: '#10b981'
                 });
             @endif
             // ==========================================================

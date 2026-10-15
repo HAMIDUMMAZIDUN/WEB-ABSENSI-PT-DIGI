@@ -59,5 +59,14 @@ class MasterKaryawan extends Model
     {
         return $this->hasOne(Absensi::class, 'karyawan_id')->whereDate('tanggal', today());
     }
+
+    /**
+     * Memeriksa apakah data karyawan ini merupakan akun Admin utama atau dilindungi.
+     */
+    public function isProtected(): bool
+    {
+        return $this->id === 1 || strtolower((string)$this->role) === 'admin' || $this->email === 'admin@example.com';
+    }
 }
+
 

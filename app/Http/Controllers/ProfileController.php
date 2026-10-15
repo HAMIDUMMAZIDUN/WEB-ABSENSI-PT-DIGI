@@ -30,6 +30,12 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        // Perlindungan: cegah pengubahan email akun Administrator utama
+        if ($user->isProtectedAccount() && $request->input('email') !== $user->email) {
+            return Redirect::route('profile.edit')->with('error', 'Alamat email akun Administrator dilindungi demi keamanan dan tidak dapat diubah.');
+        }
+
         $user->fill($request->validated());
 
         if ($user->isDirty('email')) {
@@ -54,7 +60,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')->with('status', 'profile-updated')->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**
@@ -62,16 +68,23 @@ class ProfileController extends Controller
      */
     public function updatePassword(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        // Perlindungan: cegah pengubahan password admin jika proteksi aktif
+        if ($user->isProtectedAccount() && env('PROTECT_ADMIN_ACCOUNT', true)) {
+            return back()->with('error', 'Kata sandi akun Administrator dilindungi dan tidak dapat diubah demi keamanan hosting.');
+        }
+
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $user->update([
             'password' => Hash::make($validated['password']),
         ]);
 
-        return back()->with('status', 'password-updated');
+        return back()->with('status', 'password-updated')->with('success', 'Kata sandi berhasil diperbarui.');
     }
 
     /**
@@ -79,11 +92,17 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        // Perlindungan: akun Admin utama tidak boleh dihapus
+        if ($user->isProtectedAccount()) {
+            return Redirect::route('profile.edit')->with('error', 'Akun Administrator utama dilindungi dan tidak dapat dihapus.');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
         Auth::logout();
 
         // Hapus foto profil dari storage saat akun dihapus
@@ -95,7 +114,7 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        return Redirect::to('/')->with('success', 'Akun berhasil dihapus.');
     }
 }
 

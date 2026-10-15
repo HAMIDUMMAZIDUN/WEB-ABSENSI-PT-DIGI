@@ -34,6 +34,24 @@ class User extends Authenticatable implements CanResetPassword
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
-        'settings' => 'array', 
+        'settings' => 'json',
     ];
+
+    /**
+     * Memeriksa apakah user memiliki peran Administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return strtolower((string)$this->role) === 'admin';
+    }
+
+    /**
+     * Memeriksa apakah akun ini merupakan akun Administrator utama yang dilindungi.
+     */
+    public function isProtectedAccount(): bool
+    {
+        return strtolower((string)$this->role) === 'admin' 
+            || $this->email === 'admin@example.com' 
+            || $this->username === 'admin';
+    }
 }

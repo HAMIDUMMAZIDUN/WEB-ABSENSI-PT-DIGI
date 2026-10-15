@@ -1,201 +1,182 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Data Karyawan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .form-input {
-            transition: all 0.3s ease-in-out;
-        }
-        /* Style untuk ikon kalender pada input date agar lebih terlihat */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            cursor: pointer;
-            opacity: 0.6;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
-        }
-    </style>
-</head>
-<body class="bg-gray-50">
+<x-app-layout>
+    <x-slot name="title">Tambah Data Karyawan</x-slot>
 
-    <div class="container mx-auto p-8">
-        <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+    <x-slot name="header">Tambah Data Karyawan</x-slot>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <div class="surface max-w-4xl mx-auto p-6 sm:p-8">
+
+        {{-- Page heading --}}
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
             <div>
-                <h1 class="text-3xl font-bold text-gray-800">Tambah Data Karyawan</h1>
-                <p class="text-gray-500 mt-1">Lengkapi formulir di bawah untuk menambahkan karyawan baru.</p>
+                <h1 style="font-size:1.5rem;font-weight:700;color:var(--text-primary)">Tambah Data Karyawan</h1>
+                <p style="color:var(--text-muted);margin-top:.25rem;font-size:.875rem">Lengkapi formulir di bawah untuk menambahkan karyawan baru.</p>
             </div>
-            <div class="flex space-x-3">
-                <a href="{{ route('karyawan.index') }}" class="px-6 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+            <div class="flex gap-3">
+                <a href="{{ route('karyawan.index') }}"
+                   style="padding:.5rem 1.25rem;border-radius:.5rem;border:1px solid var(--border-color);color:var(--text-secondary);font-weight:600;font-size:.875rem;text-decoration:none;background:var(--bg-surface)">
                     Batalkan
                 </a>
-                <button type="submit" form="employeeForm" class="px-8 py-2 text-sm font-semibold text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors">
+                <button type="submit" form="employeeForm"
+                        style="padding:.5rem 1.5rem;border-radius:.5rem;background:#10b981;color:#fff;font-weight:600;font-size:.875rem;border:none;cursor:pointer">
                     Simpan
                 </button>
             </div>
         </div>
 
-        <div class="bg-white p-8 rounded-lg shadow-sm">
-            <form id="employeeForm" method="POST" action="{{ route('karyawan.store') }}" enctype="multipart/form-data" novalidate>
-                @csrf
+        <form id="employeeForm" method="POST" action="{{ route('karyawan.store') }}" enctype="multipart/form-data" novalidate>
+            @csrf
 
-                {{-- Bagian Upload Foto --}}
-                <div class="flex items-center space-x-6 mb-8">
-                    <img id="imagePreview" src="{{ asset('images/default_avatar.png') }}" alt="Preview Foto" class="w-24 h-24 rounded-full object-cover bg-gray-200 border">
+            {{-- Foto --}}
+            <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem">
+                <img id="imagePreview"
+                     src="{{ asset('images/default_avatar.png') }}"
+                     alt="Preview"
+                     style="width:5rem;height:5rem;border-radius:9999px;object-fit:cover;border:2px solid var(--border-color)">
+                <div>
+                    <label for="photo" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-primary);margin-bottom:.25rem">Foto Profil</label>
+                    <input type="file" name="photo" id="photo"
+                           accept="image/png,image/jpeg"
+                           onchange="previewImage(event)"
+                           style="font-size:.875rem;color:var(--text-secondary)">
+                    <p style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">JPG atau PNG. Maksimal 2MB.</p>
+                    @error('photo')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            {{-- Informasi Pribadi --}}
+            <fieldset style="margin-bottom:2rem">
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Informasi Pribadi
+                </legend>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+                    @foreach([
+                        ['nama_karyawan','text','Nama Lengkap',''],
+                        ['email','email','Alamat Email',''],
+                        ['nik','text','NIK (16 digit)',''],
+                        ['kontak','tel','Nomor Handphone',''],
+                    ] as [$field,$type,$label,$placeholder])
                     <div>
-                        <label for="photo" class="block text-sm font-medium text-gray-700 mb-1">Foto Profil</label>
-                        <input type="file" name="photo" id="photo" class="block w-full text-sm text-gray-500
-                            file:mr-4 file:py-2 file:px-4
-                            file:rounded-full file:border-0
-                            file:text-sm file:font-semibold
-                            file:bg-emerald-50 file:text-emerald-700
-                            hover:file:bg-emerald-100"
-                            onchange="previewImage(event)" accept="image/png, image/jpeg">
-                        <p class="text-xs text-gray-500 mt-2">JPG atau PNG. Maksimal 2MB.</p>
-                        @error('photo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        <label for="{{ $field }}" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">{{ $label }}</label>
+                        <input type="{{ $type }}" id="{{ $field }}" name="{{ $field }}"
+                               value="{{ old($field) }}"
+                               placeholder="{{ $placeholder }}"
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'"
+                               required>
+                        @error($field)<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            {{-- Informasi Pekerjaan --}}
+            <fieldset style="margin-bottom:2rem">
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Informasi Pekerjaan & RFID
+                </legend>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+                    {{-- Bagian --}}
+                    <div>
+                        <label for="bagian" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Bagian</label>
+                        <select id="bagian" name="bagian" required
+                                style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                                onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                            <option value="" disabled {{ old('bagian') ? '' : 'selected' }}>Pilih Bagian</option>
+                            @foreach(['Engineering','Marketing','Finance','Product'] as $b)
+                                <option value="{{ $b }}" {{ old('bagian') == $b ? 'selected' : '' }}>{{ $b }}</option>
+                            @endforeach
+                        </select>
+                        @error('bagian')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Role --}}
+                    <div>
+                        <label for="role" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Role / Jabatan</label>
+                        <input type="text" id="role" name="role" value="{{ old('role') }}" placeholder="Contoh: Sr. Backend Dev" required
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error('role')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Tanggal Bergabung --}}
+                    <div>
+                        <label for="tanggal_bergabung" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Tanggal Bergabung</label>
+                        <input type="date" id="tanggal_bergabung" name="tanggal_bergabung" value="{{ old('tanggal_bergabung') }}" required
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error('tanggal_bergabung')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Nomor Kartu RFID --}}
+                    <div>
+                        <label for="nomor_kartu" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">
+                            Nomor Kartu RFID
+                            <span style="font-size:.7rem;color:var(--text-muted);margin-left:.5rem">(scan atau ketik manual)</span>
+                        </label>
+                        <input type="text" id="nomor_kartu" name="nomor_kartu" value="{{ old('nomor_kartu') }}"
+                               placeholder="Tempelkan kartu atau ketik nomor..."
+                               style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none;font-family:monospace"
+                               onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">
+                        @error('nomor_kartu')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
                     </div>
                 </div>
+            </fieldset>
 
-                {{-- Informasi Pribadi --}}
-                <fieldset class="mb-8">
-                    <legend class="text-lg font-semibold text-gray-800 mb-6 pb-2 border-b">Informasi Pribadi</legend>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                        <div>
-                            <label for="nama_karyawan" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                            <input type="text" id="nama_karyawan" name="nama_karyawan" value="{{ old('nama_karyawan') }}" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('nama_karyawan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Alamat Email</label>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="nik" class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
-                            <input type="text" id="nik" name="nik" value="{{ old('nik') }}" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('nik') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="kontak" class="block text-sm font-medium text-gray-700 mb-1">Nomor Handphone</label>
-                            <input type="tel" id="kontak" name="kontak" value="{{ old('kontak') }}" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('kontak') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </fieldset>
-                
-                {{-- Informasi Pekerjaan --}}
-                <fieldset class="mb-8">
-                    <legend class="text-lg font-semibold text-gray-800 mb-6 pb-2 border-b">Informasi Pekerjaan & RFID</legend>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                        <div>
-                            <label for="bagian" class="block text-sm font-medium text-gray-700 mb-1">Bagian</label>
-                            <select id="bagian" name="bagian" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                                <option value="" disabled selected>Pilih Bagian</option>
-                                <option value="Engineering" {{ old('bagian') == 'Engineering' ? 'selected' : '' }}>Engineering</option>
-                                <option value="Marketing" {{ old('bagian') == 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                                <option value="Finance" {{ old('bagian') == 'Finance' ? 'selected' : '' }}>Finance</option>
-                                <option value="Product" {{ old('bagian') == 'Product' ? 'selected' : '' }}>Product</option>
-                            </select>
-                            @error('bagian') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                            <input type="text" id="role" name="role" value="{{ old('role') }}" placeholder="Contoh: Sr. Backend Dev" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('role') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="tanggal_bergabung" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Bergabung</label>
-                            <input type="date" id="tanggal_bergabung" name="tanggal_bergabung" value="{{ old('tanggal_bergabung') }}" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>
-                            @error('tanggal_bergabung') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="nomor_kartu" class="block text-sm font-medium text-gray-700 mb-1">Nomor Kartu RFID</label>
-                            <input type="text" id="nomor_kartu" name="nomor_kartu" value="{{ old('nomor_kartu') }}" placeholder="Tempelkan kartu pada scanner..." class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" readonly>
-                            @error('nomor_kartu') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </fieldset>
+            {{-- Alamat --}}
+            <fieldset>
+                <legend style="font-size:1rem;font-weight:600;color:var(--text-primary);padding-bottom:.75rem;border-bottom:1px solid var(--border-color);width:100%;margin-bottom:1.5rem">
+                    Alamat Lengkap
+                </legend>
+                <div>
+                    <label for="alamat" style="display:block;font-size:.875rem;font-weight:500;color:var(--text-secondary);margin-bottom:.375rem">Alamat</label>
+                    <textarea id="alamat" name="alamat" rows="4" required
+                              style="width:100%;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--border-color);background:var(--bg-base);color:var(--text-primary);font-size:.875rem;outline:none;resize:vertical"
+                              onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border-color)'">{{ old('alamat') }}</textarea>
+                    @error('alamat')<p style="color:#ef4444;font-size:.75rem;margin-top:.25rem">{{ $message }}</p>@enderror
+                </div>
+            </fieldset>
 
-                {{-- Alamat --}}
-                <fieldset>
-                    <legend class="text-lg font-semibold text-gray-800 mb-6 pb-2 border-b">Alamat Lengkap</legend>
-                    <div>
-                        <label for="alamat" class="block text-sm font-medium text-gray-700 mb-1">Alamat</label>
-                        <textarea id="alamat" name="alamat" rows="4" class="form-input w-full p-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500" required>{{ old('alamat') }}</textarea>
-                        @error('alamat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    </div>
-                </fieldset>
-            </form> 
-        </div>
+        </form>
     </div>
+
+    @push('scripts')
     <script>
-    // Fungsi untuk preview gambar
-    function previewImage(event) {
-        const input = event.target;
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const output = document.getElementById('imagePreview');
-                output.src = e.target.result;
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    // Listener untuk DOMContentLoaded
-    document.addEventListener('DOMContentLoaded', function () {
-        
-        // Bagian Laravel Echo
-        const rfidInput = document.getElementById('nomor_kartu');
-        if (rfidInput && window.Echo) {
-            console.log('Listening for RFID registration broadcast...');
-            window.Echo.channel('scan-registrasi')
-                .listen('.RfidScannedForRegistration', (e) => {
-                    console.log('Card scanned for registration:', e);
-                    if (e.rfidTag) {
-                        rfidInput.value = e.rfidTag;
-                        rfidInput.classList.remove('border-gray-300');
-                        rfidInput.classList.add('border-emerald-500', 'bg-emerald-50');
-                        setTimeout(() => {
-                            rfidInput.classList.remove('border-emerald-500', 'bg-emerald-50');
-                            rfidInput.classList.add('border-gray-300');
-                        }, 2500);
-                    }
-                });
-        } else {
-            console.error('Laravel Echo not found or RFID input field is missing.');
+        function previewImage(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => document.getElementById('imagePreview').src = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
         }
 
-        // --- BAGIAN SWEETALERT YANG DIPERBARUI DAN LEBIH AMAN ---
-        const validationErrors = @json($errors->all());
-        const sessionError = @json(session('error'));
-
-        if (validationErrors.length > 0 || sessionError) {
-            let errorContent = '';
-
-            if (validationErrors.length > 0) {
-                let errorList = validationErrors.map(error => `<li class="text-left text-gray-700">${error}</li>`).join('');
-                errorContent = `<ul class="list-disc list-inside mt-4">${errorList}</ul>`;
-            } else {
-                errorContent = `<p class="text-center text-gray-700 mt-4">${sessionError}</p>`;
+        document.addEventListener('DOMContentLoaded', function () {
+            // RFID via Echo
+            const rfidInput = document.getElementById('nomor_kartu');
+            if (rfidInput && window.Echo) {
+                window.Echo.channel('scan-registrasi')
+                    .listen('.RfidScannedForRegistration', (e) => {
+                        if (e.rfidTag) {
+                            rfidInput.value = e.rfidTag;
+                            rfidInput.style.borderColor = '#10b981';
+                            setTimeout(() => rfidInput.style.borderColor = 'var(--border-color)', 2500);
+                        }
+                    });
             }
 
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops... Gagal Menyimpan Data',
-                html: errorContent,
-                confirmButtonColor: '#10B981',
-            });
-        }
-    });
-</script>
+            // Validasi error
+            const validationErrors = @json($errors->all());
+            const sessionError     = @json(session('error'));
 
-    @vite(['resources/js/app.js'])
-
-</body>
-</html>
+            if (validationErrors.length > 0 || sessionError) {
+                let errorContent = validationErrors.length > 0
+                    ? '<ul style="text-align:left;padding-left:1rem;margin-top:.5rem">' + validationErrors.map(e => `<li>${e}</li>`).join('') + '</ul>'
+                    : `<p>${sessionError}</p>`;
+                Swal.fire({ icon:'error', title:'Gagal Menyimpan', html: errorContent, confirmButtonColor:'#10b981' });
+            }
+        });
+    </script>
+    @endpush
+</x-app-layout>

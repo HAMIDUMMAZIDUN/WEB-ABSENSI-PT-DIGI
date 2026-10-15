@@ -117,6 +117,14 @@ class KaryawanController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
         
+        // Perlindungan akun Admin utama
+        if ($karyawan->isProtected()) {
+            $validatedData['role'] = 'admin';
+            if (env('PROTECT_ADMIN_ACCOUNT', true) || config('app.demo_mode', false)) {
+                $validatedData['email'] = $karyawan->email;
+            }
+        }
+
         DB::beginTransaction();
         try {
             $dataToUpdate = $validatedData;
@@ -151,6 +159,16 @@ class KaryawanController extends Controller
 
     public function destroy(MasterKaryawan $karyawan)
     {
+        // Perlindungan: cegah penghapusan akun Admin utama
+        if ($karyawan->isProtected()) {
+            return redirect()->route('karyawan.index')->with('error', 'Akun Administrator utama dilindungi dan tidak dapat dihapus!');
+        }
+
+        // Perlindungan: mode demo hosting
+        if (config('app.demo_mode', false) && in_array($karyawan->id, [1, 2, 3])) {
+            return redirect()->route('karyawan.index')->with('error', 'Dalam mode demo hosting, data akun contoh dilindungi dan tidak dapat dihapus.');
+        }
+
         DB::beginTransaction();
         try {
             if ($karyawan->foto && $karyawan->foto !== 'images/default_avatar.png' && file_exists(public_path($karyawan->foto))) {
