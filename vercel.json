@@ -35,6 +35,7 @@
   ],
   "env": {
     "APP_NAME": "Web Absensi PT Digi",
+    "APP_URL": "https://absensiptdigiteknoindo.vercel.app",
     "APP_KEY": "base64:hhPBM174YIR1uHYGbT/opI/X/mK3Tz7xjgGOYYViPZc=",
     "APP_ENV": "production",
     "APP_DEBUG": "false",
