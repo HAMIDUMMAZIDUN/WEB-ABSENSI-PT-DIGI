@@ -4,7 +4,10 @@
   "builds": [
     {
       "src": "api/index.php",
-      "use": "vercel-php@0.7.4"
+      "use": "vercel-php@0.7.4",
+      "config": {
+        "buildCommand": "composer install --no-dev --optimize-autoloader && npm ci && npm run build && rm -f public/hot"
+      }
     },
     {
       "src": "public/**",
