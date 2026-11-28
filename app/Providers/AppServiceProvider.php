@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
     {
         if (app()->environment('production') || isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL'])) {
             URL::forceScheme('https');
+
+            // Pastikan Vite selalu menggunakan manifest hasil build production, bukan dev server localhost:5173
+            \Illuminate\Support\Facades\Vite::useHotFile(storage_path('vite.hot'));
         }
 
         View::composer(['layouts.guest', 'auth.*'], GlobalSettingsComposer::class);

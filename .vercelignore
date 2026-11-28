@@ -6,4 +6,5 @@ node_modules
 tests
 phpunit.xml
 README.md
+public/hot
 vendor
