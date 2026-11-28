@@ -10,7 +10,18 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- Assets: use compiled manifest in production to avoid localhost:5173 dev-server issue on Vercel --}}
+        @if(app()->environment('production') || isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL']))
+            @php
+                $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+                $cssFile  = $manifest['resources/css/app.css']['file'] ?? 'assets/app.css';
+                $jsFile   = $manifest['resources/js/app.js']['file']  ?? 'assets/app.js';
+            @endphp
+            <link rel="stylesheet" href="{{ asset('build/' . $cssFile) }}">
+            <script type="module" src="{{ asset('build/' . $jsFile) }}"></script>
+        @else
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @endif
 
         <style>
             .bg-auth-image {

@@ -12,7 +12,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Assets: use compiled manifest in production to avoid localhost:5173 dev-server issue on Vercel --}}
+    @if(app()->environment('production') || isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL']))
+        @php
+            $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
+            $cssFile  = $manifest['resources/css/app.css']['file'] ?? 'assets/app.css';
+            $jsFile   = $manifest['resources/js/app.js']['file']  ?? 'assets/app.js';
+        @endphp
+        <link rel="stylesheet" href="{{ asset('build/' . $cssFile) }}">
+        <script type="module" src="{{ asset('build/' . $jsFile) }}"></script>
+    @else
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 
     <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
